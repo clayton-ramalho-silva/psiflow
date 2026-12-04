@@ -34,31 +34,26 @@
       </div>
 
       <nav aria-label="Navegação principal" class="flex-1 px-sm py-md flex flex-col gap-xs">
-        <a href="#" title="Início" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('dashboard') }}" title="Início" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">home</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Início</span>
         </a>
-        <a href="#" aria-current="page" title="Pacientes" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('patients.index') }}" aria-current="page" title="Pacientes" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Pacientes</span>
         </a>
-        <a href="#" title="Agenda" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('agenda.index') }}" title="Agenda" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">calendar_month</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Agenda</span>
-        </a>
-        <a href="#" title="Prontuário" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">clinical_notes</span>
-          <span class="sidebar-label truncate" data-design-text-token="label-md">Prontuário</span>
-        </a>
-        <a href="#" title="Financeiro" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        </a>        <a href="{{ route('finance.index') }}" title="Financeiro" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">payments</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Financeiro</span>
         </a>
-        <a href="#" title="Documentos" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('documents.index') }}" title="Documentos" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">description</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Documentos</span>
         </a>
-        <a href="#" title="Carreira" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('career.index') }}" title="Carreira" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">work</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Carreira</span>
         </a>
@@ -159,287 +154,69 @@
               <tr class="border-b border-outline-variant/60 bg-surface-container-low/60">
                 <th scope="col" class="px-lg py-sm font-label text-label-sm text-on-surface-variant">Código</th>
                 <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant">Nome Completo / Social</th>
-                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant">Contato</th>
-                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant">Início</th>
-                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant">Documentação</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant">Ano Nasc.</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant">Cadastro</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant">Status</th>
                 <th scope="col" class="px-lg py-sm font-label text-label-sm text-on-surface-variant text-right">Ações</th>
               </tr>
             </thead>
             <tbody id="patients-table-body" class="divide-y divide-outline-variant/40">
-
-              <!-- Row 1 -->
-              <tr class="patient-row hover:bg-surface-container-low/40 transition-colors duration-state-change ease-state-change" data-status="Ativo" data-search="p-0042 ana clara silva ana.clara@email.com">
+              @forelse ($patients as $patient)
+              <tr class="patient-row hover:bg-surface-container-low/40 transition-colors duration-state-change ease-state-change" data-status="{{ $patient->status }}" data-search="{{ strtolower($patient->display_code . ' ' . $patient->name) }}">
                 <td class="px-lg py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums" data-design-text-token="mono-sm">P-0042</span>
+                  <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums" data-design-text-token="mono-sm">{{ $patient->display_code }}</span>
                 </td>
                 <td class="px-md py-md">
                   <div class="flex flex-col">
-                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ana Clara Silva</span>
-                    <span class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Ativo · Tutela da Saúde</span>
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">{{ $patient->name }}</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">{{ $patient->status }}</span>
                   </div>
                 </td>
                 <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">ana.clara@email.com</span>
-                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">(11) 98412-3301</span>
-                  </div>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">{{ $patient->birth_year }}</span>
                 </td>
                 <td class="px-md py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">14/10/2026</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">{{ $patient->created_at ? $patient->created_at->format('d/m/Y') : '' }}</span>
                 </td>
                 <td class="px-md py-md">
-                  <div class="flex flex-wrap items-center gap-xs">
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Contrato: OK</span>
-                    </span>
-                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">schedule</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">LGPD: Pendente</span>
-                    </span>
-                  </div>
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">{{ $patient->status }}</span>
                 </td>
                 <td class="px-lg py-md whitespace-nowrap text-right">
                   <div class="inline-flex items-center gap-xs">
-                    <button type="button" aria-label="Visualizar cadastro de Ana Clara Silva" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
-                    </button>
-                    <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+                    <a href="{{ route('clinical-records.index', $patient->id) }}" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
                       <span class="font-label text-label-sm" data-design-text-token="label-sm">Prontuário</span>
-                    </button>
-                    <button type="button" aria-label="Arquivar paciente Ana Clara Silva" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">archive</span>
-                    </button>
+                    </a>
                   </div>
                 </td>
               </tr>
-
-              <!-- Row 2 -->
-              <tr class="patient-row hover:bg-surface-container-low/40 transition-colors duration-state-change ease-state-change" data-status="Ativo" data-search="p-0018 mariana souza mariana.s@email.com">
-                <td class="px-lg py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums" data-design-text-token="mono-sm">P-0018</span>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Mariana Souza</span>
-                    <span class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Ativo · Consentimento Destacado</span>
-                  </div>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">mariana.s@email.com</span>
-                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">(11) 97201-4490</span>
-                  </div>
-                </td>
-                <td class="px-md py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">02/09/2026</span>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-wrap items-center gap-xs">
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Contrato: OK</span>
-                    </span>
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified_user</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">LGPD: OK</span>
-                    </span>
-                  </div>
-                </td>
-                <td class="px-lg py-md whitespace-nowrap text-right">
-                  <div class="inline-flex items-center gap-xs">
-                    <button type="button" aria-label="Visualizar cadastro de Mariana Souza" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
-                    </button>
-                    <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Prontuário</span>
-                    </button>
-                    <button type="button" aria-label="Arquivar paciente Mariana Souza" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">archive</span>
-                    </button>
-                  </div>
-                </td>
+              @empty
+              <tr>
+                <td colspan="6" class="px-lg py-md text-center text-on-surface-variant">Nenhum paciente cadastrado.</td>
               </tr>
-
-              <!-- Row 3 -->
-              <tr class="patient-row hover:bg-surface-container-low/40 transition-colors duration-state-change ease-state-change" data-status="Ativo" data-search="p-0021 rafael ferreira rafael.f@email.com">
-                <td class="px-lg py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums" data-design-text-token="mono-sm">P-0021</span>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rafael Ferreira</span>
-                    <span class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">Ativo · Tutela da Saúde</span>
-                  </div>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">rafael.f@email.com</span>
-                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">(21) 99145-7720</span>
-                  </div>
-                </td>
-                <td class="px-md py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">28/11/2026</span>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-wrap items-center gap-xs">
-                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">schedule</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Contrato: Pendente</span>
-                    </span>
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified_user</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">LGPD: OK</span>
-                    </span>
-                  </div>
-                </td>
-                <td class="px-lg py-md whitespace-nowrap text-right">
-                  <div class="inline-flex items-center gap-xs">
-                    <button type="button" aria-label="Visualizar cadastro de Rafael Ferreira" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
-                    </button>
-                    <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Prontuário</span>
-                    </button>
-                    <button type="button" aria-label="Arquivar paciente Rafael Ferreira" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">archive</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-
-              <!-- Row 4 -->
-              <tr class="patient-row hover:bg-surface-container-low/40 transition-colors duration-state-change ease-state-change" data-status="Pausado" data-search="p-0012 caio almeida caio.a@email.com">
-                <td class="px-lg py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums" data-design-text-token="mono-sm">P-0012</span>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Caio Almeida</span>
-                    <span class="font-body text-body-sm text-warning" data-design-text-token="body-sm">Pausado · Tutela da Saúde</span>
-                  </div>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">caio.a@email.com</span>
-                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">(11) 96310-8812</span>
-                  </div>
-                </td>
-                <td class="px-md py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10/06/2026</span>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-wrap items-center gap-xs">
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Contrato: OK</span>
-                    </span>
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified_user</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">LGPD: OK</span>
-                    </span>
-                  </div>
-                </td>
-                <td class="px-lg py-md whitespace-nowrap text-right">
-                  <div class="inline-flex items-center gap-xs">
-                    <button type="button" aria-label="Visualizar cadastro de Caio Almeida" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
-                    </button>
-                    <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Prontuário</span>
-                    </button>
-                    <button type="button" aria-label="Arquivar paciente Caio Almeida" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">archive</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-
-              <!-- Row 5 -->
-              <tr class="patient-row hover:bg-surface-container-low/40 transition-colors duration-state-change ease-state-change" data-status="Arquivado" data-search="p-0005 beatriz lima beatriz.l@email.com">
-                <td class="px-lg py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums" data-design-text-token="mono-sm">P-0005</span>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Beatriz Lima</span>
-                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Arquivado · Alta clínica</span>
-                  </div>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-col">
-                    <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">beatriz.l@email.com</span>
-                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">(11) 95580-1194</span>
-                  </div>
-                </td>
-                <td class="px-md py-md whitespace-nowrap">
-                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">18/02/2026</span>
-                </td>
-                <td class="px-md py-md">
-                  <div class="flex flex-wrap items-center gap-xs">
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Contrato: OK</span>
-                    </span>
-                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
-                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified_user</span>
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">LGPD: OK</span>
-                    </span>
-                  </div>
-                </td>
-                <td class="px-lg py-md whitespace-nowrap text-right">
-                  <div class="inline-flex items-center gap-xs">
-                    <button type="button" aria-label="Visualizar cadastro de Beatriz Lima" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors duration-state-change ease-state-change">
-                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
-                    </button>
-                    <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
-                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Prontuário</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-
+              @endforelse
             </tbody>
           </table>
         </div>
 
         <!-- Mobile Cards List -->
         <div class="md:hidden divide-y divide-outline-variant/40" id="patients-mobile-list">
-          <article class="patient-card p-md flex flex-col gap-sm" data-status="Ativo" data-search="p-0042 ana clara silva ana.clara@email.com">
+          @forelse ($patients as $patient)
+          <article class="patient-card p-md flex flex-col gap-sm" data-status="{{ $patient->status }}" data-search="{{ strtolower($patient->display_code . ' ' . $patient->name) }}">
             <div class="flex items-start justify-between gap-sm">
               <div class="flex flex-col">
-                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ana Clara Silva</span>
-                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">ana.clara@email.com · (11) 98412-3301</span>
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">{{ $patient->name }}</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">{{ $patient->status }}</span>
               </div>
-              <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums shrink-0" data-design-text-token="mono-sm">P-0042</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-xs">
-              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Contrato: OK</span>
-              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">LGPD: Pendente</span>
+              <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums shrink-0" data-design-text-token="mono-sm">{{ $patient->display_code }}</span>
             </div>
             <div class="flex items-center justify-between pt-xs">
-              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Início: 14/10/2026</span>
-              <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant font-label text-label-sm">Abrir Prontuário</button>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Nasc.: {{ $patient->birth_year }}</span>
+              <a href="{{ route('clinical-records.index', $patient->id) }}" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant font-label text-label-sm">Prontuário</a>
             </div>
           </article>
-
-          <article class="patient-card p-md flex flex-col gap-sm" data-status="Ativo" data-search="p-0018 mariana souza mariana.s@email.com">
-            <div class="flex items-start justify-between gap-sm">
-              <div class="flex flex-col">
-                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Mariana Souza</span>
-                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">mariana.s@email.com · (11) 97201-4490</span>
-              </div>
-              <span class="font-mono text-mono-sm bg-surface-container-low text-on-surface px-sm py-xs rounded-lg border border-outline-variant/50 tabular-nums shrink-0" data-design-text-token="mono-sm">P-0018</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-xs">
-              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Contrato: OK</span>
-              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">LGPD: OK</span>
-            </div>
-            <div class="flex items-center justify-between pt-xs">
-              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Início: 02/09/2026</span>
-              <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-surface-container-lowest text-primary border border-outline-variant font-label text-label-sm">Abrir Prontuário</button>
-            </div>
-          </article>
+          @empty
+          <article class="patient-card p-md text-center text-on-surface-variant">Nenhum paciente cadastrado.</article>
+          @endforelse
         </div>
 
       </section>
@@ -681,10 +458,38 @@
         });
       }
 
+      var csrfToken = '{{ csrf_token() }}';
       if (patientForm) {
         patientForm.addEventListener('submit', function (e) {
           e.preventDefault();
-          closeModal();
+          var isMinor = document.getElementById('minor-toggle') ? document.getElementById('minor-toggle').checked : false;
+          var legalBasisEl = document.querySelector('input[name="legal-basis"]:checked');
+          var payload = {
+            name: document.getElementById('patient-name') ? document.getElementById('patient-name').value.trim() : '',
+            birth_year: document.getElementById('birth-year') ? document.getElementById('birth-year').value : '',
+            cpf: document.getElementById('patient-cpf') ? document.getElementById('patient-cpf').value.trim() : '',
+            is_minor: isMinor,
+            guardian_name: isMinor && document.getElementById('guardian-name') ? document.getElementById('guardian-name').value.trim() : null,
+          };
+
+          fetch('{{ route('ajax.patients.store') }}', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'X-CSRF-TOKEN': csrfToken,
+            },
+            body: JSON.stringify(payload),
+          }).then(function (res) { return res.json(); }).then(function (data) {
+            if (data && data.success) {
+              closeModal();
+              window.location.reload();
+            } else {
+              alert((data && data.message) ? data.message : 'Não foi possível salvar o paciente.');
+            }
+          }).catch(function () {
+            alert('Não foi possível salvar o paciente.');
+          });
         });
       }
 

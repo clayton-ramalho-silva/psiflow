@@ -19,14 +19,21 @@ class Patient extends Model
         'name_enc',
         'cpf_enc',
         'cpf_bidx',
+        'email_enc',
+        'phone_enc',
+        'address_enc',
         'birth_year',
         'is_minor',
         'guardian_name_enc',
+        'guardian_cpf_enc',
+        'guardian_relation',
+        'legal_basis',
         'key_version',
     ];
 
     protected $casts = [
         'is_minor' => 'boolean',
+        'legal_basis' => 'string',
         'created_at' => 'datetime',
         'archived_at' => 'datetime',
     ];

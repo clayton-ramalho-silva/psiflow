@@ -13,6 +13,23 @@ class DocumentController extends Controller
     {
     }
 
+    public function index(Patient $patient)
+    {
+        $docs = Document::where('patient_id', $patient->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json($docs->map(function ($d) {
+            return [
+                'id' => $d->id,
+                'type' => $d->type,
+                'title' => $d->title,
+                'created_at' => optional($d->created_at)->format('d/m/Y H:i'),
+                'accepted_at' => optional($d->accepted_at)->format('d/m/Y H:i'),
+            ];
+        }));
+    }
+
     public function storeContract(Request $request, Patient $patient)
     {
         $document = $this->service->generateOnlineTherapyContract($patient, $request->user(), $request->all());

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ajax;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClinicalRecord;
 use App\Models\Patient;
 use App\Services\ClinicalRecordService;
 use App\Services\Security\EnvelopeEncryptionService;
@@ -62,6 +63,24 @@ class ClinicalRecordAjaxController extends Controller
         return response()->json([
             'success' => true,
             'record' => $record,
+            'card' => $card,
+        ]);
+    }
+
+    public function correct(Request $request, ClinicalRecord $record)
+    {
+        $validated = $request->validate([
+            'content' => ['required', 'string'],
+        ]);
+
+        $correction = $this->records->addCorrection($record, $validated['content'], $request->user());
+
+        $content = $validated['content'];
+        $card = view('partials.clinical-record-card', ['record' => $correction, 'content' => $content])->render();
+
+        return response()->json([
+            'success' => true,
+            'record' => $correction,
             'card' => $card,
         ]);
     }

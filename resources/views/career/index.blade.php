@@ -34,31 +34,26 @@
       </div>
 
       <nav aria-label="Navegação principal" class="flex-1 px-sm py-md flex flex-col gap-xs">
-        <a href="#" title="Início" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('dashboard') }}" title="Início" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">home</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Início</span>
         </a>
-        <a href="#" title="Pacientes" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('patients.index') }}" title="Pacientes" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Pacientes</span>
         </a>
-        <a href="#" title="Agenda" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('agenda.index') }}" title="Agenda" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">calendar_month</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Agenda</span>
-        </a>
-        <a href="#" title="Prontuário" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">clinical_notes</span>
-          <span class="sidebar-label truncate" data-design-text-token="label-md">Prontuário</span>
-        </a>
-        <a href="#" title="Financeiro" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        </a>        <a href="{{ route('finance.index') }}" title="Financeiro" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">payments</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Financeiro</span>
         </a>
-        <a href="#" title="Documentos" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('documents.index') }}" title="Documentos" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">description</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Documentos</span>
         </a>
-        <a href="#" aria-current="page" title="Carreira" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('career.index') }}" aria-current="page" title="Carreira" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">work</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Carreira</span>
         </a>
