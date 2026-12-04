@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — PsiFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#01536B',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F4FF',
+        'on-primary-container': '#003546',
+        'secondary': '#2B6957',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8F5EA',
+        'on-secondary-container': '#0A5040',
+        'tertiary': '#6D430D',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEEE0',
+        'on-tertiary-container': '#492900',
+        'warning': '#8A4B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3E0',
+        'on-warning-container': '#4D2800',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F8F9FF',
+        'on-background': '#0B1C30',
+        'surface': '#F8F9FF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'surface-container-high': '#DCE9FF',
+        'on-surface': '#0B1C30',
+        'surface-variant': '#DCE4E9',
+        'on-surface-variant': '#40484C',
+        'outline': '#70787D',
+        'outline-variant': '#C0C8CD',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        '2xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Open Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Sometype Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Sometype+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col items-center justify-center px-md py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <main class="w-full max-w-md flex flex-col gap-lg">
+
+      <!-- Identidade da Marca -->
+      <header class="flex flex-col items-center text-center gap-sm">
+        <div class="flex items-center gap-sm">
+          <span class="w-11 h-11 rounded-xl bg-primary text-on-primary inline-flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-headline-lg">psychology</span>
+          </span>
+          <span class="font-display text-display-md-mobile text-on-surface" data-design-text-token="display-md-mobile">PsiFlow</span>
+        </div>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+          Gestão clínica sob sigilo para psicólogos e psicanalistas.
+        </p>
+      </header>
+
+      <!-- Cartão Central de Login -->
+      <section aria-label="Acesso ao sistema" class="bg-surface-container-lowest rounded-2xl border border-outline-variant/60 shadow-sm p-lg sm:p-xl flex flex-col gap-lg">
+
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-lg-mobile sm:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Entrar no consultório
+          </h1>
+          <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Acesse sua agenda, prontuários criptografados e recibos do Receita Saúde.
+          </p>
+        </div>
+
+        <form id="login-form" class="flex flex-col gap-md">
+
+          <!-- E-mail Profissional -->
+          <div class="flex flex-col gap-xs">
+            <label for="login-email" class="font-label text-label-sm text-on-surface">
+              <span data-design-text-token="label-sm">E-mail profissional</span>
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">mail</span>
+              <input id="login-email" type="email" required autocomplete="email" placeholder="dra.camila@psiflow.com.br" class="w-full rounded-lg bg-surface-container-low/60 border border-outline-variant/80 font-body text-body-md text-on-surface pl-xl pr-sm py-sm focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+          </div>
+
+          <!-- Senha com Toggle de Visibilidade -->
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <label for="login-password" class="font-label text-label-sm text-on-surface">
+                <span data-design-text-token="label-sm">Senha</span>
+              </label>
+              <a href="#" class="font-label text-label-sm text-primary hover:underline">
+                <span data-design-text-token="label-sm">Esqueci minha senha</span>
+              </a>
+            </div>
+            <div class="relative">
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••••••" class="w-full rounded-lg bg-surface-container-low/60 border border-outline-variant/80 font-body text-body-md text-on-surface pl-xl pr-xl py-sm focus:outline-none focus:ring-2 focus:ring-primary">
+              <button id="toggle-password-btn" type="button" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-sm top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <span id="toggle-password-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Manter Conectado -->
+          <div class="flex items-center justify-between gap-sm">
+            <label class="inline-flex items-center gap-sm cursor-pointer">
+              <input id="remember-me" type="checkbox" class="w-4 h-4 rounded text-primary border-outline focus:ring-primary">
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Manter sessão ativa neste dispositivo</span>
+            </label>
+          </div>
+
+          <!-- Feedback de Autenticação -->
+          <div id="login-feedback" role="status" class="hidden rounded-lg bg-secondary-container text-on-secondary-container p-sm flex items-center gap-xs">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Credenciais validadas. Abrindo o painel da Dra. Camila Mendes...</span>
+          </div>
+
+          <!-- Botão Principal -->
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-md py-sm rounded-lg bg-primary text-on-primary shadow-sm hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">login</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Entrar no Consultório</span>
+          </button>
+
+        </form>
+
+        <!-- Cadastro -->
+        <footer class="pt-sm border-t border-outline-variant/50 text-center">
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Ainda não usa o PsiFlow?
+            <a href="#" class="font-label text-label-sm text-primary hover:underline ml-xs">
+              <span data-design-text-token="label-sm">Criar conta no Plano Semente</span>
+            </a>
+          </p>
+        </footer>
+
+      </section>
+
+      <!-- Selo de Segurança e Conformidade -->
+      <footer class="flex items-center justify-center gap-xs text-secondary text-center">
+        <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">shield_lock</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Dados criptografados (AES-256) · Sigilo CFP 01/2009 e LGPD</span>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var passwordInput = document.getElementById('login-password');
+      var toggleBtn = document.getElementById('toggle-password-btn');
+      var toggleIcon = document.getElementById('toggle-password-icon');
+
+      if (passwordInput && toggleBtn && toggleIcon) {
+        toggleBtn.addEventListener('click', function () {
+          var isPassword = passwordInput.getAttribute('type') === 'password';
+          passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+          toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          toggleBtn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
+          toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+        });
+      }
+
+      var form = document.getElementById('login-form');
+      var feedback = document.getElementById('login-feedback');
+      if (form && feedback) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          feedback.classList.remove('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

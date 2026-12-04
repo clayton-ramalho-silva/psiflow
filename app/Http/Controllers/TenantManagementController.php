@@ -20,12 +20,14 @@ class TenantManagementController extends Controller
             'payments_total' => \App\Models\Payment::count(),
         ];
 
-        return view('superadmin.dashboard', compact('metrics'));
+        $tenants = \App\Models\Tenant::withCount('users')->orderBy('name')->get();
+
+        return view('superadmin.dashboard', compact('metrics', 'tenants'));
     }
 
     public function index()
     {
-        $tenants = Tenant::withCount('users')->orderBy('name')->get();
+        $tenants = Tenant::with('users')->withCount('users')->orderBy('name')->get();
 
         return view('superadmin.tenants.index', compact('tenants'));
     }
@@ -80,7 +82,9 @@ class TenantManagementController extends Controller
 
     public function edit(Tenant $tenant)
     {
-        return view('superadmin.tenants.edit', compact('tenant'));
+        $admin = $tenant->users()->where('role', 'admin')->first() ?? $tenant->users()->first();
+
+        return view('superadmin.tenants.edit', compact('tenant', 'admin'));
     }
 
     public function update(Request $request, Tenant $tenant)
@@ -89,9 +93,41 @@ class TenantManagementController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'profile_type' => ['required', 'in:psicologa,psicanalista'],
             'plan' => ['required', 'string', 'max:50'],
+            'admin_name' => ['nullable', 'string', 'max:255'],
+            'admin_email' => ['nullable', 'email', 'max:255'],
+            'admin_password' => ['nullable', 'string', 'min:8'],
+            'crp_number' => ['nullable', 'string', 'max:50'],
         ]);
 
-        $tenant->update($validated);
+        $tenant->update([
+            'name' => $validated['name'],
+            'profile_type' => $validated['profile_type'],
+            'plan' => $validated['plan'],
+        ]);
+
+        $admin = $tenant->users()->where('role', 'admin')->first() ?? $tenant->users()->first();
+
+        if (! empty($validated['admin_email'])) {
+            $data = [
+                'name' => $validated['admin_name'] ?? ($admin->name ?? $validated['name']),
+                'email' => $validated['admin_email'],
+                'crp_number' => $validated['crp_number'] ?? ($admin->crp_number ?? null),
+            ];
+
+            if (! empty($validated['admin_password'])) {
+                $data['password'] = Hash::make($validated['admin_password']);
+            }
+
+            if ($admin) {
+                $admin->update($data);
+            } else {
+                User::create(array_merge($data, [
+                    'tenant_id' => $tenant->id,
+                    'password' => Hash::make($validated['admin_password'] ?? 'password'),
+                    'role' => 'admin',
+                ]));
+            }
+        }
 
         return redirect()->route('superadmin.tenants.index')->with('status', 'Tenant atualizado.');
     }

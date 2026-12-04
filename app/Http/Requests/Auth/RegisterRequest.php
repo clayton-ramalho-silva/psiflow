@@ -21,7 +21,7 @@ class RegisterRequest extends FormRequest
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'profile_type' => ['required', 'in:psicologa,psicanalista'],
             'tenant_name' => ['required', 'string', 'max:255'],
-            'plan' => ['nullable', 'in:semente,inicio,consultorio,arquivo'],
+            'plan' => ['nullable', 'in:semente,inicio,consultorio,arquivo,profissional,clinica'],
         ];
 
         if ($profile === 'psicologa') {
