@@ -292,6 +292,7 @@
 
             <section class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-lg flex flex-col gap-md">
               <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Notas Privativas Recentes</h3>
+              <div id="private-notes-list" class="flex flex-col gap-sm">
               @forelse ($privateNotes as $note)
               <article class="rounded-lg bg-surface-container-low/60 border border-outline-variant/40 p-md flex flex-col gap-xs">
                 <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">{{ optional($note->created_at)->format('d/m/Y H:i') }}</span>
@@ -300,6 +301,7 @@
               @empty
               <article class="rounded-lg bg-surface-container-low/60 border border-outline-variant/40 p-md text-on-surface-variant">Nenhuma nota privativa.</article>
               @endforelse
+              </div>
             </section>
           </div>
 
@@ -639,7 +641,18 @@
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
           body: JSON.stringify({ content: content }),
         }).then(function (res) { return res.json(); }).then(function (data) {
-          if (data) { window.location.reload(); } else { alert('Não foi possível salvar.'); }
+          if (data && data.id) {
+            var list = document.getElementById('private-notes-list');
+            if (list) {
+              var empty = list.querySelector('.text-on-surface-variant');
+              if (empty) empty.remove();
+              var art = document.createElement('article');
+              art.className = 'rounded-lg bg-surface-container-low/60 border border-outline-variant/40 p-md flex flex-col gap-xs';
+              art.innerHTML = '<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">agora</span><p class="font-body text-body-md text-on-surface text-pretty">' + content.replace(/</g,'&lt;') + '</p>';
+              list.prepend(art);
+            }
+            document.getElementById('private-note').value = '';
+          } else { alert('Não foi possível salvar.'); }
         }).catch(function () { alert('Não foi possível salvar.'); });
       });
     }

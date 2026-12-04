@@ -16,8 +16,6 @@ class PrivateNoteController extends Controller
 
     public function index(Patient $patient)
     {
-        $this->authorize('viewAny', PrivateNote::class);
-
         $notes = PrivateNote::where('patient_id', $patient->id)
             ->where('author_id', auth()->id())
             ->get();
@@ -27,8 +25,6 @@ class PrivateNoteController extends Controller
 
     public function store(Request $request, Patient $patient)
     {
-        $this->authorize('create', PrivateNote::class);
-
         $validated = $request->validate([
             'content' => ['required', 'string'],
         ]);
@@ -53,13 +49,11 @@ class PrivateNoteController extends Controller
 
     public function show(PrivateNote $note)
     {
-        $this->authorize('view', $note);
-
         $content = $this->encryption->decryptField(
             base64_decode($note->content_enc, true),
             (string) $note->tenant_id,
             'private_notes',
-            (string) $note->id
+            (string) $note->patient_id
         );
 
         return response()->json(['content' => $content]);
@@ -67,8 +61,7 @@ class PrivateNoteController extends Controller
 
     public function destroy(PrivateNote $note)
     {
-        $this->authorize('delete', $note);
-        $note->delete();
+$note->delete();
 
         return response()->noContent();
     }

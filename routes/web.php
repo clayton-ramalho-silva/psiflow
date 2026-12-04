@@ -195,7 +195,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                             base64_decode($pn->content_enc, true) ?: $pn->content_enc,
                             (string) $pn->tenant_id,
                             'private_notes',
-                            (string) $pn->id
+                            (string) $pn->patient_id
                         );
                     } catch (\Throwable $e) {
                         $pc = '[erro ao descriptografar]';
