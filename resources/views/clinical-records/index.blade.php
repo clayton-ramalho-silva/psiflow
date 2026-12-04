@@ -308,9 +308,23 @@
         <!-- Aba 3: Anamnese & Histórico -->
         <div id="panel-anamnese" role="tabpanel" aria-labelledby="tab-btn-anamnese" class="tab-panel hidden bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-lg flex flex-col gap-md">
           <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Anamnese &amp; Histórico Clínico</h2>
-          <p class="font-body text-body-md text-on-surface-variant max-w-prose" data-design-text-token="body-md">
-            Queixa principal inicial: sobrecarga profissional e episódios recorrentes de ansiedade noturna desde março de 2026. Sem histórico de internações prévias.
-          </p>
+          <p class="font-body text-body-md text-on-surface-variant max-w-prose" data-design-text-token="body-md">Selecione "Anamnese" no formulário de evolução para registrar uma nova anamnese.</p>
+          <div class="flex flex-col gap-md">
+            @php $hasAnamnese = false; @endphp
+            @foreach ($records as $record)
+              @if ($record->kind === 'anamnese')
+                @php $hasAnamnese = true; @endphp
+                <article class="bg-surface-container-low/60 rounded-xl border border-outline-variant/40 p-md flex flex-col gap-sm">
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">{{ optional($record->session_date)->format('d/m/Y') }} · {{ optional($record->created_at)->format('H:i') }} · Por {{ $record->author_name }}</span>
+                  <p class="font-body text-body-md text-on-surface text-pretty max-w-prose">{{ $record->content }}</p>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">SHA-256: {{ substr($record->content_hash,0,8) }}...{{ substr($record->content_hash,-4) }}</span>
+                </article>
+              @endif
+            @endforeach
+            @if (!$hasAnamnese)
+              <article class="bg-surface-container-low/60 rounded-xl border border-outline-variant/40 p-md text-on-surface-variant">Nenhuma anamnese registrada.</article>
+            @endif
+          </div>
         </div>
 
         <!-- Aba 4: Documentos & Contratos Emitidos -->
