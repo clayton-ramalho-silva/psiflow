@@ -8,7 +8,8 @@
 - Cadastro público removido: SuperAdmin cria tenants/usuários
 - SuperAdmin padrão: superadmin@psiflow.local / SuperAdmin@123
 - Qualidade de código: Pint aplicado e testes adicionados
-- Pequenos ajustes: app.name usado na interface via view composer; fluxo de foto revisado (storage link necessário em produção)
+- Pequenos ajustes: app.name usado na interface; fluxo de foto revisado
+- Publicação: README e LICENSE atualizados para open source
 - Bloqueadores corrigidos: erro de sintaxe em recibo de pagamento e rotas `show` inexistentes
 
 ## 1. Preparação para produção
