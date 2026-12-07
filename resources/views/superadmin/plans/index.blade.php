@@ -22,7 +22,7 @@
             <span class="material-symbols-outlined text-headline-sm">admin_panel_settings</span>
           </span>
           <div class="sidebar-label flex flex-col min-w-0">
-            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">PsiFlow</span>
+            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">{{ $appName }}</span>
             <span class="font-label text-label-sm text-primary truncate" data-design-text-token="label-sm">SuperAdmin</span>
           </div>
         </a>

@@ -21,7 +21,7 @@
           <span class="w-9 h-9 rounded-xl bg-primary text-on-primary inline-flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
             <span class="material-symbols-outlined text-headline-sm">psychology</span>
           </span>
-          <span class="sidebar-label font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">PsiFlow</span>
+          <span class="sidebar-label font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">{{ $appName }}</span>
         </a>
 
         <button id="sidebar-collapse-btn" type="button" aria-label="Recolher menu lateral" aria-expanded="true" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">

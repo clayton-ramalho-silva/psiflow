@@ -8,6 +8,7 @@
 - Cadastro público removido: SuperAdmin cria tenants/usuários
 - SuperAdmin padrão: superadmin@psiflow.local / SuperAdmin@123
 - Qualidade de código: Pint aplicado e testes adicionados
+- Pequenos ajustes: app.name usado na interface via view composer; fluxo de foto revisado (storage link necessário em produção)
 - Bloqueadores corrigidos: erro de sintaxe em recibo de pagamento e rotas `show` inexistentes
 
 ## 1. Preparação para produção
@@ -15,8 +16,5 @@
 - [ ] Configurar AWS/S3 se uploads não ficarem apenas em storage local
 - [ ] Revisar credenciais de banco e variáveis de ambiente
 - [ ] Confirmar seed inicial de super admin e planos em ambiente limpo
-
-## 2. Pequenos ajustes funcionais
-- [ ] Verificar se `app.name` (settings) é efetivamente usado na interface
-- [ ] Revisar fluxo de recuperação/remoção de foto de perfil em produção (storage link)
+- [ ] Executar `php artisan storage:link` no deploy
 "
