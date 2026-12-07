@@ -34,7 +34,7 @@ PsiFlow é uma aplicação web para clínicas e consultórios de psicologia/psic
 1. Clone o repositório:
 
 ```bash
-git clone https://github.com/seu-usuario/psiflow.git
+git clone https://github.com/clayton-ramalho-silva/psiflow.git
 cd psiflow
 ```
 

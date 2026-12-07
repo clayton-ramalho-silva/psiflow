@@ -28,6 +28,7 @@
         </p>
         <div class="flex flex-wrap gap-sm">
           <a href="{{ route('login') }}" class="px-lg py-sm rounded-lg bg-primary text-on-primary font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity">Acessar o sistema</a>
+          <a href="https://github.com/clayton-ramalho-silva/psiflow" class="px-lg py-sm rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container-low transition-colors">Ver no GitHub</a>
         </div>
       </div>
       <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/60 shadow-sm p-lg flex flex-col gap-md">
