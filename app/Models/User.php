@@ -13,6 +13,10 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, HasUuids, Notifiable;
 
+    public $timestamps = false;
+    const CREATED_AT = 'created_at';
+    const UPDATED_AT = null;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -24,7 +28,8 @@ class User extends Authenticatable
         'email',
         'password',
         'crp_number',
-        'mfa_secret',
+        'photo_path',
+        'role',
     ];
 
     /**
@@ -47,5 +52,15 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    public function isClinical(): bool
+    {
+        return in_array($this->role, ['clinico', 'admin', 'owner'], true);
     }
 }

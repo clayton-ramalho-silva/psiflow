@@ -12,7 +12,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('name');
             $table->enum('profile_type', ['psicologa', 'psicanalista']);
-            $table->enum('plan', ['semente', 'inicio', 'consultorio', 'arquivo']);
+            $table->enum('plan', ['semente', 'inicio', 'consultorio', 'arquivo', 'profissional', 'clinica']);
             $table->timestamp('created_at')->useCurrent();
         });
     }
