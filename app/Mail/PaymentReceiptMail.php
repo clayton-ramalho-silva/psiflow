@@ -13,9 +13,7 @@ class PaymentReceiptMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Payment $payment)
-    {
-    }
+    public function __construct(public Payment $payment) {}
 
     public function envelope(): Envelope
     {
@@ -30,4 +28,3 @@ class PaymentReceiptMail extends Mailable
         );
     }
 }
-EOF

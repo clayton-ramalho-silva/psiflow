@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Appointment>
+ * @extends Factory<Appointment>
  */
 class AppointmentFactory extends Factory
 {
@@ -33,7 +33,7 @@ class AppointmentFactory extends Factory
 
         $patient = Patient::create([
             'tenant_id' => $tenant->id,
-            'display_code' => 'P-' . str_pad((string) fake()->unique()->numberBetween(1, 9999), 4, '0', STR_PAD_LEFT),
+            'display_code' => 'P-'.str_pad((string) fake()->unique()->numberBetween(1, 9999), 4, '0', STR_PAD_LEFT),
             'name_enc' => '',
             'cpf_enc' => '',
             'cpf_bidx' => '',

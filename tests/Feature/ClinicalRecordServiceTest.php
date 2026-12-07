@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\ClinicalRecord;
 use App\Models\Patient;
 use App\Models\Tenant;
 use App\Models\User;

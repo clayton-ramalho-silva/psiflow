@@ -22,7 +22,7 @@
             <span class="material-symbols-outlined text-headline-sm">admin_panel_settings</span>
           </span>
           <div class="sidebar-label flex flex-col min-w-0">
-            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">PsiFlow</span>
+            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">{{ $appName }}</span>
             <span class="font-label text-label-sm text-primary truncate" data-design-text-token="label-sm">SuperAdmin</span>
           </div>
         </a>
@@ -45,19 +45,19 @@
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">domain</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Clínicas &amp; Tenants</span>
         </a>
-        <a href="#" title="Planos &amp; Assinaturas" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('superadmin.plans.index') }}" title="Planos &amp; Assinaturas" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">workspace_premium</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Planos &amp; Assinaturas</span>
         </a>
-        <a href="#" title="Auditoria LGPD" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('superadmin.audit') }}" title="Auditoria LGPD" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">shield_lock</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Auditoria LGPD</span>
         </a>
-        <a href="#" title="Logs &amp; Segurança" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('superadmin.security') }}" title="Logs &amp; Segurança" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">monitoring</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Logs &amp; Segurança</span>
         </a>
-        <a href="#" title="Configurações" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('superadmin.settings') }}" title="Configurações" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Configurações</span>
         </a>
@@ -235,32 +235,16 @@
 
               <!-- Seleção de Plano (Radio Cards) -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-sm" role="radiogroup" aria-label="Plano de assinatura">
+                @foreach ($plans as $p)
                 <label class="plan-card cursor-pointer rounded-xl border border-outline-variant p-md flex flex-col gap-xs hover:bg-surface-container-low/50 transition-colors duration-state-change ease-state-change">
                   <div class="flex items-center justify-between gap-xs">
-                    <span class="font-title text-title-md text-on-surface">Semente</span>
-                    <input type="radio" name="plan" value="semente" @checked(old('plan', 'profissional') === 'semente') class="text-primary focus:ring-primary">
+                    <span class="font-title text-title-md text-on-surface">{{ $p->name }}</span>
+                    <input type="radio" name="plan" value="{{ $p->slug }}" @checked(old('plan', 'profissional') === $p->slug) class="text-primary focus:ring-primary">
                   </div>
-                  <span class="font-mono text-mono-sm text-secondary tabular-nums">R$ 0,00/mês</span>
-                  <span class="font-body text-body-sm text-on-surface-variant">Até 3 pacientes · 1 prof.</span>
+                  <span class="font-mono text-mono-sm text-primary tabular-nums">R$ {{ number_format($p->price, 2, ',', '.') }}/mês</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">{{ $p->description ?? '' }}@if($p->max_patients) · até {{ $p->max_patients }} pacientes@endif</span>
                 </label>
-
-                <label class="plan-card cursor-pointer rounded-xl border-2 border-primary bg-primary-container/30 p-md flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
-                  <div class="flex items-center justify-between gap-xs">
-                    <span class="font-title text-title-md text-on-surface">Profissional</span>
-                    <input type="radio" name="plan" value="profissional" @checked(old('plan', 'profissional') === 'profissional') class="text-primary focus:ring-primary">
-                  </div>
-                  <span class="font-mono text-mono-sm text-primary tabular-nums">R$ 129,00/mês</span>
-                  <span class="font-body text-body-sm text-on-surface-variant">Até 30 pacientes · 1 prof.</span>
-                </label>
-
-                <label class="plan-card cursor-pointer rounded-xl border border-outline-variant p-md flex flex-col gap-xs hover:bg-surface-container-low/50 transition-colors duration-state-change ease-state-change">
-                  <div class="flex items-center justify-between gap-xs">
-                    <span class="font-title text-title-md text-on-surface">Clínica</span>
-                    <input type="radio" name="plan" value="clinica" @checked(old('plan', 'profissional') === 'clinica') class="text-primary focus:ring-primary">
-                  </div>
-                  <span class="font-mono text-mono-sm text-tertiary tabular-nums">R$ 299,00/mês</span>
-                  <span class="font-body text-body-sm text-on-surface-variant">Ilimitado · até 15 prof.</span>
-                </label>
+                @endforeach
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">

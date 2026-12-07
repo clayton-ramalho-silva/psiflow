@@ -8,9 +8,7 @@ use Illuminate\Http\Request;
 
 class ReceitaSaudeController extends Controller
 {
-    public function __construct(protected ReceitaSaudeService $service)
-    {
-    }
+    public function __construct(protected ReceitaSaudeService $service) {}
 
     public function batch(Request $request, Tenant $tenant)
     {
@@ -23,7 +21,7 @@ class ReceitaSaudeController extends Controller
 
         return response($content, 200, [
             'Content-Type' => 'text/plain; charset=Windows-1252',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 

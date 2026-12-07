@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\ReceitaSaudeService;
 use App\Services\Security\EnvelopeEncryptionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ReceitaSaudeServiceTest extends TestCase
@@ -23,7 +24,7 @@ class ReceitaSaudeServiceTest extends TestCase
         $patient = Patient::create(['tenant_id' => $tenant->id, 'display_code' => 'P', 'name_enc' => 'e', 'cpf_enc' => 'e', 'cpf_bidx' => 'b', 'birth_year' => 1990, 'key_version' => 1]);
 
         $encryption = app(EnvelopeEncryptionService::class);
-        $paymentId = (string) \Illuminate\Support\Str::uuid();
+        $paymentId = (string) Str::uuid();
         $encPayer = $encryption->encryptField('12345678900', (string) $tenant->id, 'payments', $paymentId);
         $encBenef = $encryption->encryptField('12345678900', (string) $tenant->id, 'payments', $paymentId);
 

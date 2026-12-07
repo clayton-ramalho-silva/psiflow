@@ -22,7 +22,7 @@
             <span class="material-symbols-outlined text-headline-sm">admin_panel_settings</span>
           </span>
           <div class="sidebar-label flex flex-col min-w-0">
-            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">PsiFlow</span>
+            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">{{ $appName }}</span>
             <span class="font-label text-label-sm text-primary truncate" data-design-text-token="label-sm">SuperAdmin</span>
           </div>
         </a>
@@ -45,19 +45,19 @@
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">domain</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Clínicas &amp; Tenants</span>
         </a>
-        <a href="#" title="Planos &amp; Assinaturas" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('superadmin.plans.index') }}" title="Planos &amp; Assinaturas" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">workspace_premium</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Planos &amp; Assinaturas</span>
         </a>
-        <a href="#" title="Auditoria LGPD" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('superadmin.audit') }}" title="Auditoria LGPD" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">shield_lock</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Auditoria LGPD</span>
         </a>
-        <a href="#" title="Logs &amp; Segurança" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('superadmin.security') }}" title="Logs &amp; Segurança" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">monitoring</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Logs &amp; Segurança</span>
         </a>
-        <a href="#" title="Configurações" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <a href="{{ route('superadmin.settings') }}" title="Configurações" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
           <span class="sidebar-label truncate" data-design-text-token="label-lg">Configurações</span>
         </a>

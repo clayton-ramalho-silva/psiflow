@@ -21,7 +21,7 @@ class AuditLogService
         $timestamp = now()->toDateTimeString();
         $actorId = $actor?->id ?? '';
 
-        $rowHash = hash('sha256', $prevHash . $actorId . $action . $entity . ($entityId ?? '') . $timestamp);
+        $rowHash = hash('sha256', $prevHash.$actorId.$action.$entity.($entityId ?? '').$timestamp);
 
         return AuditLog::create([
             'tenant_id' => $tenantId ?? ($actor?->tenant_id),
@@ -42,7 +42,7 @@ class AuditLogService
         $prev = str_repeat('0', 64);
 
         foreach ($logs as $log) {
-            $expected = hash('sha256', $prev . $log->actor_id . $log->action . $log->entity . $log->entity_id . $log->at->toDateTimeString());
+            $expected = hash('sha256', $prev.$log->actor_id.$log->action.$log->entity.$log->entity_id.$log->at->toDateTimeString());
             if (! hash_equals($expected, $log->row_hash)) {
                 return false;
             }

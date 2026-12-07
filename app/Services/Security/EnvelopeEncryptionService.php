@@ -28,6 +28,7 @@ class EnvelopeEncryptionService
     {
         if (isset(self::$dekCache[$tenantId])) {
             $this->keyVersion = self::$dekCache[$tenantId]['version'];
+
             return self::$dekCache[$tenantId]['dek'];
         }
 
@@ -60,7 +61,7 @@ class EnvelopeEncryptionService
                     // ignore outside Laravel container
                 }
             }
-            $dek = hash('sha256', (string) $appKey . '|' . $tenantId, true);
+            $dek = hash('sha256', (string) $appKey.'|'.$tenantId, true);
         }
 
         self::$dekCache[$tenantId] = ['dek' => $dek, 'version' => $this->keyVersion];
@@ -109,7 +110,7 @@ class EnvelopeEncryptionService
         }
 
         $versionByte = chr(1);
-        $blob = $versionByte . $iv . $tag . $ciphertext;
+        $blob = $versionByte.$iv.$tag.$ciphertext;
 
         return [
             'version' => 1,
@@ -170,6 +171,6 @@ class EnvelopeEncryptionService
 
     protected function buildAad(string $tenantId, string $tableName, string $recordId, int $keyVersion): string
     {
-        return $tenantId . '|' . $tableName . '|' . $recordId . '|' . $keyVersion;
+        return $tenantId.'|'.$tableName.'|'.$recordId.'|'.$keyVersion;
     }
 }

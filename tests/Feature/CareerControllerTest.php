@@ -48,7 +48,7 @@ class CareerControllerTest extends TestCase
             'instagram' => '@teste',
         ]);
 
-        $res = $this->get('/profissional/' . $profile->slug);
+        $res = $this->get('/profissional/'.$profile->slug);
         $res->assertOk();
     }
 }

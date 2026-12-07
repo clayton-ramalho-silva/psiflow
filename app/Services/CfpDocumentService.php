@@ -32,7 +32,7 @@ class CfpDocumentService
             'key_version' => 1,
         ]);
 
-        $path = 'documents/' . $document->id . '.pdf';
+        $path = 'documents/'.$document->id.'.pdf';
         Storage::disk('local')->put($path, $output);
 
         return $document;
@@ -85,7 +85,7 @@ class CfpDocumentService
             'key_version' => 1,
         ]);
 
-        $path = 'documents/' . $document->id . '.pdf';
+        $path = 'documents/'.$document->id.'.pdf';
         Storage::disk('local')->put($path, $output);
 
         return $document;

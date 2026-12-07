@@ -1,16 +1,20 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Ajax\PatientAjaxController;
-use App\Http\Controllers\Ajax\ClinicalRecordAjaxController;
 use App\Http\Controllers\Ajax\AppointmentAjaxController;
+use App\Http\Controllers\Ajax\ClinicalRecordAjaxController;
+use App\Http\Controllers\Ajax\PatientAjaxController;
 use App\Http\Controllers\Ajax\PaymentAjaxController;
-use App\Http\Controllers\ReceitaSaudeController;
-use App\Services\PaymentService;
-use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CareerController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReceitaSaudeController;
+use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TenantManagementController;
+use App\Services\PaymentService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -27,6 +31,17 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->middleware('auth');
 
 use App\Http\Controllers\PrivateNoteController;
+use App\Models\Appointment;
+use App\Models\ClinicalRecord;
+use App\Models\Document;
+use App\Models\Patient;
+use App\Models\PrivateNote;
+use App\Models\User;
+use App\Services\AppointmentService;
+use App\Services\ClinicalRecordService;
+use App\Services\Security\EnvelopeEncryptionService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 Route::middleware(['auth', 'tenant', 'inactivity'])->prefix('ajax')->group(function () {
     Route::get('patients/search', [PatientAjaxController::class, 'search'])->name('ajax.patients.search');
@@ -50,8 +65,8 @@ Route::middleware(['auth', 'tenant', 'inactivity'])->prefix('ajax')->group(funct
     Route::get('payments/{payment}', [PaymentAjaxController::class, 'show'])->name('ajax.payments.show');
     Route::put('payments/{payment}', [PaymentAjaxController::class, 'update'])->name('ajax.payments.update');
     Route::post('payments/{payment}/mark-paid', [PaymentAjaxController::class, 'markPaid'])->name('ajax.payments.mark-paid');
-         Route::post('payments/{payment}/issue-receipt', [PaymentAjaxController::class, 'issueReceipt'])->name('ajax.payments.issue-receipt');
-     Route::post('payments/{payment}/send-receipt', [PaymentAjaxController::class, 'sendReceipt'])->name('ajax.payments.send-receipt');
+    Route::post('payments/{payment}/issue-receipt', [PaymentAjaxController::class, 'issueReceipt'])->name('ajax.payments.issue-receipt');
+    Route::post('payments/{payment}/send-receipt', [PaymentAjaxController::class, 'sendReceipt'])->name('ajax.payments.send-receipt');
     Route::delete('payments/{payment}', [PaymentAjaxController::class, 'destroy'])->name('ajax.payments.destroy');
 });
 
@@ -64,31 +79,38 @@ Route::middleware(['auth', 'tenant', 'inactivity'])->group(function () {
     Route::post('/patients/{patient}/documents/contract', [DocumentController::class, 'storeContract'])->name('documents.contract');
     Route::post('/patients/{patient}/documents', [DocumentController::class, 'store'])->name('documents.store');
     Route::get('/patients/{patient}/documents', [DocumentController::class, 'index'])->name('patients.documents.index');
-    Route::get('/patients/{patient}/export', function (\App\Models\Patient $patient) {
-        $service = app(\App\Services\ClinicalRecordService::class);
+    Route::get('/patients/{patient}/export', function (Patient $patient) {
+        $service = app(ClinicalRecordService::class);
         $path = $service->exportPatientRecord($patient);
+
         return response()->download($path);
     })->name('patients.export');
-    Route::post('/patients/{patient}/archive', function (\App\Models\Patient $patient) {
+    Route::post('/patients/{patient}/archive', function (Patient $patient) {
         $patient->archived_at = now();
         $patient->save();
+
         return response()->json(['success' => true]);
     })->name('patients.archive');
-         Route::post('/documents/{document}/accept', [DocumentController::class, 'accept'])->name('documents.accept');
-     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+    Route::post('/documents/{document}/accept', [DocumentController::class, 'accept'])->name('documents.accept');
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
 });
 
 Route::middleware(['auth', 'superadmin', 'inactivity'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('dashboard', [TenantManagementController::class, 'dashboard'])->name('dashboard');
-    Route::resource('tenants', TenantManagementController::class);
+    Route::resource('tenants', TenantManagementController::class)->except(['show']);
+    Route::get('audit', [AuditController::class, 'index'])->name('audit');
+    Route::get('security', [SecurityController::class, 'index'])->name('security');
+    Route::get('settings', [SettingsController::class, 'index'])->name('settings');
+    Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::resource('plans', PlanController::class)->except(['show']);
 });
 
 Route::middleware(['auth', 'inactivity'])->group(function () {
     Route::get('/patients', function () {
-        $encryption = app(\App\Services\Security\EnvelopeEncryptionService::class);
+        $encryption = app(EnvelopeEncryptionService::class);
         $tenantId = session('tenant_id') ?? (auth()->user()->tenant_id ?? null);
 
-        $patients = \App\Models\Patient::orderBy('created_at', 'desc')->get()->map(function ($patient) use ($encryption) {
+        $patients = Patient::orderBy('created_at', 'desc')->get()->map(function ($patient) use ($encryption) {
             $name = $patient->display_code;
             try {
                 $name = $encryption->decryptField(
@@ -97,7 +119,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                     'patients',
                     (string) $patient->id
                 );
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // keep display code as fallback
             }
 
@@ -113,10 +135,10 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
 
         return view('patients.index', compact('patients'));
     })->name('patients.index');
-    Route::get('/agenda', function (\Illuminate\Http\Request $request) {
-        $encryption = app(\App\Services\Security\EnvelopeEncryptionService::class);
+    Route::get('/agenda', function (Request $request) {
+        $encryption = app(EnvelopeEncryptionService::class);
 
-        $patients = \App\Models\Patient::orderBy('created_at', 'desc')->get()->map(function ($patient) use ($encryption) {
+        $patients = Patient::orderBy('created_at', 'desc')->get()->map(function ($patient) use ($encryption) {
             $name = $patient->display_code;
             try {
                 $name = $encryption->decryptField(
@@ -125,7 +147,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                     'patients',
                     (string) $patient->id
                 );
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // keep display code as fallback
             }
 
@@ -137,9 +159,9 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
         });
 
         $weekStart = $request->query('week');
-        $from = $weekStart ? \Carbon\Carbon::parse($weekStart)->startOfWeek() : now()->startOfWeek();
+        $from = $weekStart ? Carbon::parse($weekStart)->startOfWeek() : now()->startOfWeek();
         $to = $from->copy()->endOfWeek();
-        $appointments = app(\App\Services\AppointmentService::class)->listForPeriod($from, $to);
+        $appointments = app(AppointmentService::class)->listForPeriod($from, $to);
 
         $appointmentData = $appointments->map(fn ($a) => [
             'id' => (string) $a->id,
@@ -163,16 +185,16 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
     })->name('agenda.index');
     Route::get('/prontuario/{patient?}', function ($patientId = null) {
         $patient = null;
-                        $records = collect();
+        $records = collect();
         $appointments = collect();
         $privateNotes = collect();
         $documents = collect();
         $firstSessionDate = null;
         $sessionCount = 0;
         if ($patientId) {
-            $model = \App\Models\Patient::find($patientId);
+            $model = Patient::find($patientId);
             if ($model) {
-                $encryption = app(\App\Services\Security\EnvelopeEncryptionService::class);
+                $encryption = app(EnvelopeEncryptionService::class);
                 $name = $model->display_code;
                 try {
                     $name = $encryption->decryptField(
@@ -181,7 +203,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                         'patients',
                         (string) $model->id
                     );
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                 }
                 $patient = (object) [
                     'id' => $model->id,
@@ -208,7 +230,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                         'patients',
                         (string) $model->id
                     );
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     $patient->cpf = '';
                 }
                 // decrypt new pii fields
@@ -220,7 +242,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                             'patients',
                             (string) $model->id
                         );
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         $patient->{$prop} = '';
                     }
                 }
@@ -231,7 +253,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                         'patients',
                         (string) $model->id
                     ) : '';
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     $patient->guardian_name = '';
                 }
                 try {
@@ -241,12 +263,12 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                         'patients',
                         (string) $model->id
                     ) : '';
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     $patient->guardian_cpf = '';
                 }
 
                 // documents
-                $docs = \App\Models\Document::where('patient_id', $model->id)->orderBy('created_at', 'desc')->get();
+                $docs = Document::where('patient_id', $model->id)->orderBy('created_at', 'desc')->get();
                 foreach ($docs as $dc) {
                     $documents->push((object) [
                         'id' => $dc->id,
@@ -258,7 +280,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                 }
 
                 // private notes
-                $pnotes = \App\Models\PrivateNote::where('patient_id', $model->id)
+                $pnotes = PrivateNote::where('patient_id', $model->id)
                     ->where('author_id', auth()->id())
                     ->orderBy('created_at', 'desc')
                     ->get();
@@ -271,7 +293,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                             'private_notes',
                             (string) $pn->patient_id
                         );
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         $pc = '[erro ao descriptografar]';
                     }
                     $privateNotes->push((object) [
@@ -282,7 +304,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                 }
 
                 // appointments for this patient
-                $appts = \App\Models\Appointment::where('patient_id', $model->id)->orderBy('starts_at')->get();
+                $appts = Appointment::where('patient_id', $model->id)->orderBy('starts_at')->get();
                 foreach ($appts as $ap) {
                     $appointments->push((object) [
                         'id' => $ap->id,
@@ -294,7 +316,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                 }
 
                 // clinical records
-                $crs = \App\Models\ClinicalRecord::where('patient_id', $model->id)
+                $crs = ClinicalRecord::where('patient_id', $model->id)
                     ->orderBy('created_at', 'desc')
                     ->get();
                 $sessionCount = $crs->count();
@@ -310,12 +332,12 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                             'clinical_records',
                             (string) $cr->id
                         );
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         $content = '[erro ao descriptografar]';
                     }
                     $authorName = '';
                     if ($cr->author_id) {
-                        $u = \App\Models\User::find($cr->author_id);
+                        $u = User::find($cr->author_id);
                         $authorName = $u ? $u->name : '';
                     }
                     $records->push((object) [
@@ -334,7 +356,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
         }
         $appointment = null;
         if (request('appointment')) {
-            $appointment = \App\Models\Appointment::find(request('appointment'));
+            $appointment = Appointment::find(request('appointment'));
         }
 
         $sessionDate = request('date');
@@ -357,9 +379,9 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
         return view('finance.index', compact('payments', 'summary', 'unissued'));
     })->name('finance.index');
     Route::get('/documentos', function () {
-        $encryption = app(\App\Services\Security\EnvelopeEncryptionService::class);
+        $encryption = app(EnvelopeEncryptionService::class);
         $tenantId = session('tenant_id') ?? (auth()->user()->tenant_id ?? null);
-        $patients = \App\Models\Patient::where('tenant_id', $tenantId)->orderBy('created_at', 'desc')->get()->map(function ($patient) use ($encryption) {
+        $patients = Patient::where('tenant_id', $tenantId)->orderBy('created_at', 'desc')->get()->map(function ($patient) use ($encryption) {
             $name = $patient->display_code;
             try {
                 $name = $encryption->decryptField(
@@ -368,14 +390,16 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                     'patients',
                     (string) $patient->id
                 );
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
             }
+
             return (object) [
                 'id' => $patient->id,
                 'display_code' => $patient->display_code,
                 'name' => $name,
             ];
         });
+
         return view('documents.index', compact('patients'));
     })->name('documents.index');
     Route::get('/carreira', fn () => view('career.index'))->name('career.index');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +12,7 @@ class InactivityTimeout
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $timeoutMinutes = (int) config('session.inactivity_timeout', env('SESSION_INACTIVITY_TIMEOUT', 15));
+        $timeoutMinutes = (int) (Setting::get('session.inactivity_timeout') ?? config('session.inactivity_timeout', env('SESSION_INACTIVITY_TIMEOUT', 15)));
 
         if (Auth::check()) {
             $lastActivity = session('last_activity');

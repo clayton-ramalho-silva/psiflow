@@ -3,19 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProfessionalProfile;
+use App\Models\Tenant;
 use App\Services\ProfessionalProfileService;
 use Illuminate\Http\Request;
 
 class CareerController extends Controller
 {
-    public function __construct(protected ProfessionalProfileService $service)
-    {
-    }
+    public function __construct(protected ProfessionalProfileService $service) {}
 
     public function show(Request $request)
     {
         $tenantId = session('tenant_id') ?? $request->user()?->tenant_id;
-        $tenant = \App\Models\Tenant::find($tenantId);
+        $tenant = Tenant::find($tenantId);
         if (! $tenant) {
             abort(403);
         }
@@ -43,7 +42,7 @@ class CareerController extends Controller
     public function update(Request $request)
     {
         $tenantId = session('tenant_id') ?? $request->user()?->tenant_id;
-        $tenant = \App\Models\Tenant::find($tenantId);
+        $tenant = Tenant::find($tenantId);
         if (! $tenant) {
             abort(403);
         }

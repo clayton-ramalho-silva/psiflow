@@ -14,6 +14,5 @@ class ClinicalRecordCreated
     public function __construct(
         public ClinicalRecord $record,
         public User $author,
-    ) {
-    }
+    ) {}
 }

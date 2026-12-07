@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
-    public function __construct(protected CfpDocumentService $service)
-    {
-    }
+    public function __construct(protected CfpDocumentService $service) {}
 
     public function index(Patient $patient)
     {
@@ -58,9 +56,9 @@ class DocumentController extends Controller
             abort(403);
         }
 
-        $path = 'documents/' . $document->id . '.pdf';
+        $path = 'documents/'.$document->id.'.pdf';
         if (Storage::disk('local')->exists($path)) {
-            return Storage::disk('local')->download($path, ($document->title ?: 'documento') . '.pdf');
+            return Storage::disk('local')->download($path, ($document->title ?: 'documento').'.pdf');
         }
 
         if ($document->content_enc) {
@@ -68,7 +66,7 @@ class DocumentController extends Controller
             if ($content !== false) {
                 return response($content, 200, [
                     'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'attachment; filename="' . ($document->title ?: 'documento') . '.pdf"',
+                    'Content-Disposition' => 'attachment; filename="'.($document->title ?: 'documento').'.pdf"',
                 ]);
             }
         }

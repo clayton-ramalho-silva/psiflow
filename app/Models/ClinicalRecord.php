@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ClinicalRecord extends Model
 {
-    use HasUuids, BelongsToTenant;
+    use BelongsToTenant, HasUuids;
 
     protected static function booted(): void
     {
@@ -23,7 +23,9 @@ class ClinicalRecord extends Model
     }
 
     public $timestamps = false;
+
     const CREATED_AT = 'created_at';
+
     const UPDATED_AT = null;
 
     protected $fillable = [

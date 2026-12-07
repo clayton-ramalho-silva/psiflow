@@ -11,8 +11,11 @@ class TenantKey extends Model
     use HasUuids;
 
     protected $table = 'tenant_keys';
+
     protected $primaryKey = 'tenant_id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [

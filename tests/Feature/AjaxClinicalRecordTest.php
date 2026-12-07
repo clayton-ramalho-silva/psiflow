@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Patient;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Services\Security\EnvelopeEncryptionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

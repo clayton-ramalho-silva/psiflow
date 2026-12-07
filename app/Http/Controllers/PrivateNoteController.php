@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Auth\LoginRequest;
 use App\Models\Patient;
 use App\Models\PrivateNote;
 use App\Services\Security\EnvelopeEncryptionService;
@@ -10,9 +9,7 @@ use Illuminate\Http\Request;
 
 class PrivateNoteController extends Controller
 {
-    public function __construct(protected EnvelopeEncryptionService $encryption)
-    {
-    }
+    public function __construct(protected EnvelopeEncryptionService $encryption) {}
 
     public function index(Patient $patient)
     {
@@ -61,7 +58,7 @@ class PrivateNoteController extends Controller
 
     public function destroy(PrivateNote $note)
     {
-$note->delete();
+        $note->delete();
 
         return response()->noContent();
     }

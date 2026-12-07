@@ -25,14 +25,14 @@ class DocumentControllerTest extends TestCase
 
     public function test_store_contract(): void
     {
-        $res = $this->postJson('/patients/' . $this->patient->id . '/documents/contract', []);
+        $res = $this->postJson('/patients/'.$this->patient->id.'/documents/contract', []);
         $res->assertOk()->assertJson(['success' => true]);
         $this->assertDatabaseHas('documents', ['patient_id' => $this->patient->id, 'type' => 'contrato_online']);
     }
 
     public function test_store_cfp_document(): void
     {
-        $res = $this->postJson('/patients/' . $this->patient->id . '/documents', [
+        $res = $this->postJson('/patients/'.$this->patient->id.'/documents', [
             'type' => 'atestado',
             'content' => 'Atestado de comparecimento',
             'devolutiva_realizada' => true,
@@ -53,7 +53,7 @@ class DocumentControllerTest extends TestCase
             'devolutiva_realizada' => true,
             'key_version' => 1,
         ]);
-        $res = $this->getJson('/patients/' . $this->patient->id . '/documents');
+        $res = $this->getJson('/patients/'.$this->patient->id.'/documents');
         $res->assertOk();
         $this->assertCount(1, $res->json());
     }
@@ -71,8 +71,8 @@ class DocumentControllerTest extends TestCase
             'devolutiva_realizada' => true,
             'key_version' => 1,
         ]);
-        Storage::disk('local')->put('documents/' . $doc->id . '.pdf', 'pdf');
-        $res = $this->get('/documents/' . $doc->id . '/download');
+        Storage::disk('local')->put('documents/'.$doc->id.'.pdf', 'pdf');
+        $res = $this->get('/documents/'.$doc->id.'/download');
         $res->assertOk();
     }
 
@@ -88,7 +88,7 @@ class DocumentControllerTest extends TestCase
             'devolutiva_realizada' => true,
             'key_version' => 1,
         ]);
-        $res = $this->postJson('/documents/' . $doc->id . '/accept');
+        $res = $this->postJson('/documents/'.$doc->id.'/accept');
         $res->assertOk()->assertJson(['success' => true]);
         $this->assertNotNull($doc->fresh()->accepted_at);
     }

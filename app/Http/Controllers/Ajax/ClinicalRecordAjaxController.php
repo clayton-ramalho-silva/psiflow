@@ -15,8 +15,7 @@ class ClinicalRecordAjaxController extends Controller
     public function __construct(
         protected ClinicalRecordService $records,
         protected EnvelopeEncryptionService $encryption,
-    ) {
-    }
+    ) {}
 
     public function autosaveDraft(Request $request)
     {
@@ -34,7 +33,7 @@ class ClinicalRecordAjaxController extends Controller
             (string) $patient->id
         );
 
-        $key = 'draft:' . auth()->id() . ':' . $patient->id;
+        $key = 'draft:'.auth()->id().':'.$patient->id;
         Cache::put($key, base64_encode($encrypted['blob']), now()->addMinutes(30));
 
         return response()->json(['success' => true]);

@@ -6,13 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use App\Services\Security\EnvelopeEncryptionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class PatientAjaxController extends Controller
 {
-    public function __construct(protected EnvelopeEncryptionService $encryption)
-    {
-    }
+    public function __construct(protected EnvelopeEncryptionService $encryption) {}
 
     public function search(Request $request)
     {
@@ -56,7 +53,7 @@ class PatientAjaxController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'birth_year' => ['required', 'integer', 'min:1920', 'max:' . (int) date('Y')],
+            'birth_year' => ['required', 'integer', 'min:1920', 'max:'.(int) date('Y')],
             'cpf' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
@@ -73,7 +70,7 @@ class PatientAjaxController extends Controller
             return response()->json(['success' => false, 'message' => 'Tenant context is not configured.'], 403);
         }
 
-        $displayCode = 'P-' . str_pad((string) (Patient::count() + 1), 4, '0', STR_PAD_LEFT);
+        $displayCode = 'P-'.str_pad((string) (Patient::count() + 1), 4, '0', STR_PAD_LEFT);
 
         $patient = Patient::create([
             'tenant_id' => $tenantId,
@@ -138,11 +135,12 @@ class PatientAjaxController extends Controller
             ],
         ]);
     }
+
     public function update(Request $request, Patient $patient)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'birth_year' => ['required', 'integer', 'min:1920', 'max:' . (int) date('Y')],
+            'birth_year' => ['required', 'integer', 'min:1920', 'max:'.(int) date('Y')],
             'cpf' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],

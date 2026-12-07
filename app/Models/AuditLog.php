@@ -37,4 +37,9 @@ class AuditLog extends Model
     protected $casts = [
         'at' => 'datetime',
     ];
+
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
+    }
 }

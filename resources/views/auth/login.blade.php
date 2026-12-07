@@ -19,7 +19,7 @@
           <span class="w-11 h-11 rounded-xl bg-primary text-on-primary inline-flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
             <span class="material-symbols-outlined text-headline-lg">psychology</span>
           </span>
-          <span class="font-display text-display-md-mobile text-on-surface" data-design-text-token="display-md-mobile">PsiFlow</span>
+          <span class="font-display text-display-md-mobile text-on-surface" data-design-text-token="display-md-mobile">{{ $appName }}</span>
         </div>
         <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
           Gestão clínica sob sigilo para psicólogos e psicanalistas.

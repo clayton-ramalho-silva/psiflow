@@ -7,13 +7,11 @@ use App\Models\Receipt;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Security\EnvelopeEncryptionService;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Collection;
 
 class ReceitaSaudeService
 {
-    public function __construct(protected EnvelopeEncryptionService $encryption)
-    {
-    }
+    public function __construct(protected EnvelopeEncryptionService $encryption) {}
 
     public function generateBatchFile(Tenant $tenant, int $year, int $month): string
     {
@@ -81,7 +79,7 @@ class ReceitaSaudeService
         return mb_convert_encoding($content, 'Windows-1252', 'UTF-8');
     }
 
-    public function unissuedPayments(Tenant $tenant): \Illuminate\Database\Eloquent\Collection
+    public function unissuedPayments(Tenant $tenant): Collection
     {
         return Payment::where('tenant_id', $tenant->id)
             ->where('receipt_issued', false)

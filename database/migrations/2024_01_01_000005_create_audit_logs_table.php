@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
-            $table->uuid('tenant_id');
-            $table->uuid('actor_id');
+            $table->uuid('tenant_id')->nullable();
+            $table->uuid('actor_id')->nullable();
             $table->string('action');
             $table->string('entity');
             $table->uuid('entity_id');

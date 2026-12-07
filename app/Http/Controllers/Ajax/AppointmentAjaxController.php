@@ -7,12 +7,11 @@ use App\Models\Appointment;
 use App\Services\AppointmentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class AppointmentAjaxController extends Controller
 {
-    public function __construct(protected AppointmentService $appointments)
-    {
-    }
+    public function __construct(protected AppointmentService $appointments) {}
 
     public function index(Request $request)
     {
@@ -80,7 +79,7 @@ class AppointmentAjaxController extends Controller
 
     public function show(Appointment $appointment)
     {
-        \Illuminate\Support\Facades\Gate::authorize('view', $appointment);
+        Gate::authorize('view', $appointment);
 
         return response()->json([
             'success' => true,
@@ -90,7 +89,7 @@ class AppointmentAjaxController extends Controller
 
     public function update(Request $request, Appointment $appointment)
     {
-        \Illuminate\Support\Facades\Gate::authorize('update', $appointment);
+        Gate::authorize('update', $appointment);
 
         $validated = $request->validate([
             'patient_id' => ['nullable', 'uuid'],
@@ -133,7 +132,7 @@ class AppointmentAjaxController extends Controller
 
     public function cancel(Request $request, Appointment $appointment)
     {
-        \Illuminate\Support\Facades\Gate::authorize('delete', $appointment);
+        Gate::authorize('delete', $appointment);
 
         $validated = $request->validate([
             'reason' => ['nullable', 'string'],
@@ -153,7 +152,7 @@ class AppointmentAjaxController extends Controller
 
     public function start(Request $request, Appointment $appointment)
     {
-        \Illuminate\Support\Facades\Gate::authorize('update', $appointment);
+        Gate::authorize('update', $appointment);
 
         try {
             $result = $this->appointments->start($appointment, $request->user());
@@ -171,7 +170,7 @@ class AppointmentAjaxController extends Controller
 
     public function noShow(Request $request, Appointment $appointment)
     {
-        \Illuminate\Support\Facades\Gate::authorize('update', $appointment);
+        Gate::authorize('update', $appointment);
 
         try {
             $appointment = $this->appointments->markNoShow($appointment, $request->user());
@@ -187,7 +186,7 @@ class AppointmentAjaxController extends Controller
 
     public function reminder(Request $request, Appointment $appointment)
     {
-        \Illuminate\Support\Facades\Gate::authorize('update', $appointment);
+        Gate::authorize('update', $appointment);
 
         $validated = $request->validate([
             'channel' => ['required', 'in:none,email,whatsapp,both'],
@@ -217,10 +216,10 @@ class AppointmentAjaxController extends Controller
         $endsAt = $validated['ends_at'] ?? null;
 
         if ($startsAt === null && $date && $startTime) {
-            $startsAt = Carbon::parse($date . ' ' . $startTime);
+            $startsAt = Carbon::parse($date.' '.$startTime);
         }
         if ($endsAt === null && $date && $endTime) {
-            $endsAt = Carbon::parse($date . ' ' . $endTime);
+            $endsAt = Carbon::parse($date.' '.$endTime);
         }
 
         if ($required && ($startsAt === null || $endsAt === null)) {

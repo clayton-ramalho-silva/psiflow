@@ -41,17 +41,17 @@ class PaymentAjaxTest extends TestCase
         $list->assertOk()->assertJson(['success' => true]);
         $this->assertCount(1, $list->json('data'));
 
-        $update = $this->putJson('/ajax/payments/' . $paymentId, [
+        $update = $this->putJson('/ajax/payments/'.$paymentId, [
             'amount' => 200.00,
         ]);
         $update->assertOk()->assertJson(['success' => true]);
         $this->assertEquals(200.0, $update->json('payment.amount'));
 
-        $markPaid = $this->postJson('/ajax/payments/' . $paymentId . '/mark-paid');
+        $markPaid = $this->postJson('/ajax/payments/'.$paymentId.'/mark-paid');
         $markPaid->assertOk()->assertJson(['success' => true]);
         $this->assertEquals('paid', $markPaid->json('payment.status'));
 
-        $issue = $this->postJson('/ajax/payments/' . $paymentId . '/issue-receipt');
+        $issue = $this->postJson('/ajax/payments/'.$paymentId.'/issue-receipt');
         $issue->assertOk()->assertJson(['success' => true]);
         $this->assertTrue($issue->json('payment.receipt_issued'));
     }

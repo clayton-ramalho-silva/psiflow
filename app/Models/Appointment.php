@@ -7,11 +7,10 @@ use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 class Appointment extends Model
 {
-    use HasUuids, BelongsToTenant;
+    use BelongsToTenant, HasUuids;
 
     protected $fillable = [
         'tenant_id',
@@ -100,7 +99,7 @@ class Appointment extends Model
                 );
                 $parts = preg_split('/\s+/', trim((string) $name)) ?: [];
                 $initials = implode(' ', array_map(
-                    static fn (string $part): string => strtoupper(mb_substr($part, 0, 1)) . '.',
+                    static fn (string $part): string => strtoupper(mb_substr($part, 0, 1)).'.',
                     array_filter($parts)
                 ));
             } catch (\Throwable $e) {
@@ -110,7 +109,7 @@ class Appointment extends Model
 
         $label = trim($initials);
         if ($code !== '') {
-            return $label !== '' ? $label . ' (' . $code . ')' : $code;
+            return $label !== '' ? $label.' ('.$code.')' : $code;
         }
 
         return $label !== '' ? $label : 'Paciente';

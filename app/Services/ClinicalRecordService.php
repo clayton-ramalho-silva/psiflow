@@ -3,21 +3,18 @@
 namespace App\Services;
 
 use App\Events\ClinicalRecordCreated;
+use App\Models\Appointment;
 use App\Models\AuditLog;
 use App\Models\ClinicalRecord;
 use App\Models\Patient;
 use App\Models\User;
-use App\Models\Payment;
-use App\Services\PaymentService;
 use App\Services\Security\EnvelopeEncryptionService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 
 class ClinicalRecordService
 {
-    public function __construct(protected EnvelopeEncryptionService $encryption, protected ?PaymentService $payments = null)
-    {
-    }
+    public function __construct(protected EnvelopeEncryptionService $encryption, protected ?PaymentService $payments = null) {}
 
     public function addEvolution(Patient $patient, array $data, User $author): ClinicalRecord
     {
@@ -56,10 +53,10 @@ class ClinicalRecordService
         ]);
 
         if (! empty($data['appointment_id'])) {
-            \App\Models\Appointment::where('id', $data['appointment_id'])
+            Appointment::where('id', $data['appointment_id'])
                 ->update(['clinical_record_id' => $record->id]);
 
-            $appointment = \App\Models\Appointment::find($data['appointment_id']);
+            $appointment = Appointment::find($data['appointment_id']);
             if ($appointment && $appointment->price !== null) {
                 $payments = $this->payments ?? app(PaymentService::class);
                 $payments->create([
@@ -142,7 +139,7 @@ class ClinicalRecordService
             );
         }
 
-        $html = '<h1>Prontuário Oficial</h1><pre>' . e(implode("\n", $lines)) . '</pre>';
+        $html = '<h1>Prontuário Oficial</h1><pre>'.e(implode("\n", $lines)).'</pre>';
 
         $pdf = app('dompdf.wrapper');
         $pdf->loadHTML($html);
@@ -162,7 +159,7 @@ class ClinicalRecordService
             'at' => now(),
         ]);
 
-        $path = storage_path('app/exports/patient-' . $patient->id . '.pdf');
+        $path = storage_path('app/exports/patient-'.$patient->id.'.pdf');
         if (! is_dir(dirname($path))) {
             mkdir(dirname($path), 0775, true);
         }
