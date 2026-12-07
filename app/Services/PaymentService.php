@@ -6,6 +6,7 @@ use App\Mail\PaymentReceiptMail;
 use App\Models\AuditLog;
 use App\Models\Patient;
 use App\Models\Payment;
+use App\Models\Receipt;
 use App\Models\User;
 use App\Services\Security\EnvelopeEncryptionService;
 use Carbon\Carbon;
@@ -15,9 +16,7 @@ use Illuminate\Support\Str;
 
 class PaymentService
 {
-    public function __construct(protected EnvelopeEncryptionService $encryption)
-    {
-    }
+    public function __construct(protected EnvelopeEncryptionService $encryption) {}
 
     public function create(array $data, User $professional): Payment
     {
@@ -198,7 +197,7 @@ class PaymentService
         return $payment;
     }
 
-    public function issueReceipt(Payment $payment, ?User $actor = null): \App\Models\Receipt
+    public function issueReceipt(Payment $payment, ?User $actor = null): Receipt
     {
         $tenantId = (string) $payment->tenant_id;
         if ($actor) {
@@ -212,11 +211,11 @@ class PaymentService
             throw new \RuntimeException('Pagamento precisa estar pago antes de emitir o recibo.');
         }
 
-        $receipt = \App\Models\Receipt::create([
+        $receipt = Receipt::create([
             'tenant_id' => $tenantId,
             'payment_id' => $payment->id,
             'receipt_number' => null,
-            'content_hash' => hash('sha256', (string) $payment->id . '|' . $payment->amount),
+            'content_hash' => hash('sha256', (string) $payment->id.'|'.$payment->amount),
             'issued_at' => now(),
         ]);
 
@@ -245,7 +244,7 @@ class PaymentService
         }
 
         $receipt = $payment->receipt_issued
-            ? \App\Models\Receipt::where('payment_id', $payment->id)->latest('issued_at')->first()
+            ? Receipt::where('payment_id', $payment->id)->latest('issued_at')->first()
             : $this->issueReceipt($payment, $actor);
 
         $patient = $payment->patient;
@@ -290,6 +289,7 @@ class PaymentService
         if ($tenantId) {
             $query->where('tenant_id', $tenantId);
         }
+
         return $query->orderBy('payment_date', 'desc')->get();
     }
 
@@ -299,6 +299,7 @@ class PaymentService
         if (empty($tenantId)) {
             throw new \RuntimeException('Tenant context is not configured.');
         }
+
         return (string) $tenantId;
     }
 
@@ -313,7 +314,7 @@ class PaymentService
                 'entity_id' => $entityId,
                 'ip_hash' => hash('sha256', request()->ip() ?? 'cli'),
                 'user_agent' => (string) (request()->userAgent() ?? ''),
-                'row_hash' => hash('sha256', $action . '|' . $entityId),
+                'row_hash' => hash('sha256', $action.'|'.$entityId),
                 'at' => now(),
             ]);
         } catch (\Throwable $e) {

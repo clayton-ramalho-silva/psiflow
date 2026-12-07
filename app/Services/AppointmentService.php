@@ -2,20 +2,23 @@
 
 namespace App\Services;
 
+use App\Events\AppointmentCancelled;
+use App\Events\AppointmentScheduled;
+use App\Events\AppointmentStarted;
 use App\Models\Appointment;
 use App\Models\AuditLog;
 use App\Models\Patient;
 use App\Models\User;
+use App\Notifications\AppointmentReminderNotification;
 use App\Services\Security\EnvelopeEncryptionService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 
 class AppointmentService
 {
-    public function __construct(protected EnvelopeEncryptionService $encryption)
-    {
-    }
+    public function __construct(protected EnvelopeEncryptionService $encryption) {}
 
     public function create(array $data, User $professional): Appointment
     {
@@ -55,7 +58,7 @@ class AppointmentService
             'notes' => $data['notes'] ?? null,
         ]);
 
-        Event::dispatch(new \App\Events\AppointmentScheduled($appointment, $professional));
+        Event::dispatch(new AppointmentScheduled($appointment, $professional));
 
         return $appointment;
     }
@@ -133,7 +136,7 @@ class AppointmentService
         $appointment->cancelled_at = now();
         $appointment->save();
 
-        Event::dispatch(new \App\Events\AppointmentCancelled($appointment, $actor));
+        Event::dispatch(new AppointmentCancelled($appointment, $actor));
 
         return $appointment;
     }
@@ -166,9 +169,9 @@ class AppointmentService
         $appointment->status = 'attended';
         $appointment->save();
 
-        Event::dispatch(new \App\Events\AppointmentStarted($appointment, $professional));
+        Event::dispatch(new AppointmentStarted($appointment, $professional));
 
-        $url = '/prontuario/' . $appointment->patient_id . '?appointment=' . $appointment->id;
+        $url = '/prontuario/'.$appointment->patient_id.'?appointment='.$appointment->id;
 
         return [
             'status' => $appointment->status,
@@ -242,7 +245,7 @@ class AppointmentService
 
         // Garante código do país (Brasil) quando ausente.
         if (strlen($digits) <= 11) {
-            $digits = '55' . $digits;
+            $digits = '55'.$digits;
         }
 
         $message = sprintf(
@@ -251,7 +254,7 @@ class AppointmentService
             $appointment->starts_at->format('H:i')
         );
 
-        return 'https://wa.me/' . $digits . '?text=' . rawurlencode($message);
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($message);
     }
 
     public function sendReminder(Appointment $appointment, string $channel, ?User $actor = null): array
@@ -271,8 +274,8 @@ class AppointmentService
         if (in_array($channel, ['email', 'both'], true)) {
             $email = $this->patientEmail($appointment);
             if ($email !== null && $email !== '') {
-                \Illuminate\Support\Facades\Notification::route('mail', $email)
-                    ->notify(new \App\Notifications\AppointmentReminderNotification($appointment));
+                Notification::route('mail', $email)
+                    ->notify(new AppointmentReminderNotification($appointment));
                 $result['email'] = true;
             } else {
                 $result['email'] = false;
@@ -334,7 +337,7 @@ class AppointmentService
                 'entity_id' => $entityId,
                 'ip_hash' => hash('sha256', request()->ip() ?? 'cli'),
                 'user_agent' => (string) (request()->userAgent() ?? ''),
-                'row_hash' => hash('sha256', $action . '|' . $entityId),
+                'row_hash' => hash('sha256', $action.'|'.$entityId),
                 'at' => now(),
             ]);
         } catch (\Throwable $e) {

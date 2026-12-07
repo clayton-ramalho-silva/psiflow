@@ -12,9 +12,7 @@ class AppointmentReminderNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public Appointment $appointment)
-    {
-    }
+    public function __construct(public Appointment $appointment) {}
 
     public function via(object $notifiable): array
     {
@@ -29,10 +27,10 @@ class AppointmentReminderNotification extends Notification
 
         $firstName = $this->patientFirstName();
 
-        return (new MailMessage())
+        return (new MailMessage)
             ->subject('Confirmação de compromisso')
-            ->greeting('Olá ' . $firstName . ',')
-            ->line('confirmamos seu compromisso agendado para ' . $date . ' às ' . $time . '.')
+            ->greeting('Olá '.$firstName.',')
+            ->line('confirmamos seu compromisso agendado para '.$date.' às '.$time.'.')
             ->salutation('Atenciosamente');
     }
 

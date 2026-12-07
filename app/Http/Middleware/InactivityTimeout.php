@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Setting;
 use Symfony\Component\HttpFoundation\Response;
 
 class InactivityTimeout

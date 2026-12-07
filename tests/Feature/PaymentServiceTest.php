@@ -3,11 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Patient;
-use App\Models\Payment;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\PaymentService;
-use App\Services\Security\EnvelopeEncryptionService;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -49,8 +48,8 @@ class PaymentServiceTest extends TestCase
         $this->assertFalse((bool) $payment->receipt_issued);
 
         $list = $service->listForPeriod(
-            \Carbon\Carbon::parse('2026-12-01'),
-            \Carbon\Carbon::parse('2026-12-31'),
+            Carbon::parse('2026-12-01'),
+            Carbon::parse('2026-12-31'),
             ['tenant_id' => $tenant->id]
         );
         $this->assertCount(1, $list);

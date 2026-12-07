@@ -10,6 +10,7 @@ class PlanController extends Controller
     public function index()
     {
         $plans = Plan::orderBy('price')->get();
+
         return view('superadmin.plans.index', compact('plans'));
     }
 
@@ -50,7 +51,7 @@ class PlanController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:50', 'unique:plans,slug,' . $plan->id],
+            'slug' => ['required', 'string', 'max:50', 'unique:plans,slug,'.$plan->id],
             'price' => ['required', 'numeric', 'min:0'],
             'max_patients' => ['nullable', 'integer', 'min:1'],
             'description' => ['nullable', 'string', 'max:255'],
@@ -72,6 +73,7 @@ class PlanController extends Controller
     public function destroy(Plan $plan)
     {
         $plan->delete();
+
         return redirect()->route('superadmin.plans.index')->with('status', 'Plano removido.');
     }
 }

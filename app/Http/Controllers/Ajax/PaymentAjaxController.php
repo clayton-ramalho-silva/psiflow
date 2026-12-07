@@ -10,9 +10,7 @@ use Illuminate\Support\Carbon;
 
 class PaymentAjaxController extends Controller
 {
-    public function __construct(protected PaymentService $payments)
-    {
-    }
+    public function __construct(protected PaymentService $payments) {}
 
     public function index(Request $request)
     {

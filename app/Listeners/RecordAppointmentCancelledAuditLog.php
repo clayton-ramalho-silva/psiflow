@@ -21,7 +21,7 @@ class RecordAppointmentCancelledAuditLog
                 'entity_id' => $appointment->id,
                 'ip_hash' => hash('sha256', Request::ip() ?? 'cli'),
                 'user_agent' => (string) Request::userAgent(),
-                'row_hash' => hash('sha256', 'appointment_cancelled|' . $appointment->id),
+                'row_hash' => hash('sha256', 'appointment_cancelled|'.$appointment->id),
                 'at' => now(),
             ]);
         } catch (\Throwable $e) {

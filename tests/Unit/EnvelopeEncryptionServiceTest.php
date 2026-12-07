@@ -15,7 +15,7 @@ class EnvelopeEncryptionServiceTest extends TestCase
 
     public function test_encrypt_decrypt_roundtrip(): void
     {
-        $service = new EnvelopeEncryptionService();
+        $service = new EnvelopeEncryptionService;
         $tenantId = 'tenant-1';
         $table = 'patients';
         $recordId = 'record-1';
@@ -30,7 +30,7 @@ class EnvelopeEncryptionServiceTest extends TestCase
 
     public function test_decrypt_fails_on_tampered_aad(): void
     {
-        $service = new EnvelopeEncryptionService();
+        $service = new EnvelopeEncryptionService;
         $tenantId = 'tenant-1';
         $encrypted = $service->encryptField('segredo', $tenantId, 'patients', 'record-1');
 
@@ -40,7 +40,7 @@ class EnvelopeEncryptionServiceTest extends TestCase
 
     public function test_blind_index_is_deterministic_and_cpf_cleaned(): void
     {
-        $service = new EnvelopeEncryptionService();
+        $service = new EnvelopeEncryptionService;
         $tenantId = 'tenant-1';
 
         $a = $service->generateBlindIndex('123.456.789-00', $tenantId);
@@ -52,7 +52,7 @@ class EnvelopeEncryptionServiceTest extends TestCase
 
     public function test_blind_index_differs_by_tenant(): void
     {
-        $service = new EnvelopeEncryptionService();
+        $service = new EnvelopeEncryptionService;
         $a = $service->generateBlindIndex('12345678900', 'tenant-1');
         $b = $service->generateBlindIndex('12345678900', 'tenant-2');
 

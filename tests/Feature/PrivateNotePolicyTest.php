@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\PrivateNote;
 use App\Models\Patient;
+use App\Models\PrivateNote;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -23,7 +23,7 @@ trait BelongsToTenant
 
             if ($tenantId !== null) {
                 $builder->where(
-                    $builder->getModel()->getTable() . '.tenant_id',
+                    $builder->getModel()->getTable().'.tenant_id',
                     $tenantId
                 );
             }

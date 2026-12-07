@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureSuperAdmin;
+use App\Http\Middleware\EnsureTenantContext;
+use App\Http\Middleware\InactivityTimeout;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,9 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'tenant' => \App\Http\Middleware\EnsureTenantContext::class,
-            'inactivity' => \App\Http\Middleware\InactivityTimeout::class,
-            'superadmin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'tenant' => EnsureTenantContext::class,
+            'inactivity' => InactivityTimeout::class,
+            'superadmin' => EnsureSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

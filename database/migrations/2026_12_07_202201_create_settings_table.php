@@ -15,7 +15,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        \DB::table('settings')->insert([
+        DB::table('settings')->insert([
             ['key' => 'session.inactivity_timeout', 'value' => '15', 'created_at' => now(), 'updated_at' => now()],
             ['key' => 'app.name', 'value' => 'PsiFlow', 'created_at' => now(), 'updated_at' => now()],
         ]);

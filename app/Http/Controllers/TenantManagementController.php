@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Payment;
+use App\Models\Plan;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -12,17 +14,18 @@ class TenantManagementController extends Controller
     public function dashboard()
     {
         $metrics = [
-            'tenants_total' => \App\Models\Tenant::count(),
-            'tenants_psicologa' => \App\Models\Tenant::where('profile_type', 'psicologa')->count(),
-            'tenants_psicanalista' => \App\Models\Tenant::where('profile_type', 'psicanalista')->count(),
-            'users_total' => \App\Models\User::count(),
-            'users_clinical' => \App\Models\User::whereIn('role', ['clinico', 'admin', 'owner'])->count(),
-            'payments_total' => \App\Models\Payment::count(),
+            'tenants_total' => Tenant::count(),
+            'tenants_psicologa' => Tenant::where('profile_type', 'psicologa')->count(),
+            'tenants_psicanalista' => Tenant::where('profile_type', 'psicanalista')->count(),
+            'users_total' => User::count(),
+            'users_clinical' => User::whereIn('role', ['clinico', 'admin', 'owner'])->count(),
+            'payments_total' => Payment::count(),
         ];
 
-        $tenants = \App\Models\Tenant::withCount('users')->orderBy('name')->get();
-        $plans = \App\Models\Plan::orderBy('price')->get()->map(function ($plan) {
-            $plan->tenants_count = \App\Models\Tenant::where('plan', $plan->slug)->count();
+        $tenants = Tenant::withCount('users')->orderBy('name')->get();
+        $plans = Plan::orderBy('price')->get()->map(function ($plan) {
+            $plan->tenants_count = Tenant::where('plan', $plan->slug)->count();
+
             return $plan;
         });
 
@@ -38,7 +41,8 @@ class TenantManagementController extends Controller
 
     public function create()
     {
-        $plans = \App\Models\Plan::where('is_active', true)->orderBy('price')->get();
+        $plans = Plan::where('is_active', true)->orderBy('price')->get();
+
         return view('superadmin.tenants.create', compact('plans'));
     }
 
@@ -88,7 +92,7 @@ class TenantManagementController extends Controller
     public function edit(Tenant $tenant)
     {
         $admin = $tenant->users()->where('role', 'admin')->first() ?? $tenant->users()->first();
-        $plans = \App\Models\Plan::where('is_active', true)->orderBy('price')->get();
+        $plans = Plan::where('is_active', true)->orderBy('price')->get();
 
         return view('superadmin.tenants.edit', compact('tenant', 'admin', 'plans'));
     }

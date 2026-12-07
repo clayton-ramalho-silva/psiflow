@@ -15,9 +15,10 @@ class ProfessionalProfileService
         if (! $profile->exists) {
             $profile->user_id = $user?->id;
             $profile->crp_number = $user?->crp_number;
-            $profile->slug = Str::slug(($tenant->name ?: 'profissional')) . '-' . substr((string) $tenant->id, 0, 8);
+            $profile->slug = Str::slug(($tenant->name ?: 'profissional')).'-'.substr((string) $tenant->id, 0, 8);
             $profile->save();
         }
+
         return $profile;
     }
 
@@ -34,6 +35,7 @@ class ProfessionalProfileService
             'calculated_session_price' => $data['calculated_session_price'] ?? $profile->calculated_session_price,
         ]);
         $profile->save();
+
         return $profile;
     }
 }

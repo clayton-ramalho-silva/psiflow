@@ -13,7 +13,7 @@ class TenantProfileServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new TenantProfileService();
+        $this->service = new TenantProfileService;
     }
 
     public function test_psicologa_rules_require_crp_and_enable_features(): void

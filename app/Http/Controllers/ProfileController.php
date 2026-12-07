@@ -71,6 +71,7 @@ class ProfileController extends Controller
             $user->photo_path = null;
             $user->save();
         }
+
         return back()->with('status', 'Foto removida.');
     }
 }
