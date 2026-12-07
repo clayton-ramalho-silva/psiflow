@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="pt-BR"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Gerador de Documentos CFP — PsiFlow</title>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Sometype+Mono:wght@500&amp;display=swap" rel="stylesheet">
@@ -198,9 +199,9 @@
             <div class="flex flex-col gap-xs">
               <label for="contract-patient" class="font-label text-label-sm text-on-surface">Selecionar Paciente</label>
               <select id="contract-patient" class="rounded-lg bg-surface-container-low/60 border border-outline-variant/80 font-body text-body-md text-on-surface px-sm py-xs">
-                <option value="Ana Silva (P-0012)" selected>Ana Silva (P-0012)</option>
-                <option value="Mariana Souza (P-0018)">Mariana Souza (P-0018)</option>
-                <option value="Rafael Ferreira (P-0021)">Rafael Ferreira (P-0021)</option>
+                @foreach($patients as $p)
+                  <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->display_code }})</option>
+                @endforeach
               </select>
             </div>
             <div class="flex flex-col gap-xs">
@@ -261,6 +262,14 @@
 
         <header class="flex flex-col gap-md pb-md border-b border-outline-variant/50">
           <div class="flex flex-col gap-xs">
+            <label for="official-patient" class="font-label text-label-sm text-on-surface">Paciente</label>
+            <select id="official-patient" class="rounded-lg bg-surface-container-low/60 border border-outline-variant/80 font-body text-body-md text-on-surface px-sm py-xs">
+              @foreach($patients as $p)
+                <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->display_code }})</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="flex flex-col gap-xs">
             <h2 id="oficial-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Relatório / Documento Psicológico (Res. CFP 06/2019)</h2>
             <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Preencha todos os itens obrigatórios da estrutura oficial antes de assinar.</p>
           </div>
@@ -315,13 +324,42 @@
 
           <footer class="pt-sm flex justify-end">
             <!-- COMPONENT: button-primary -->
-            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded-lg bg-primary text-on-primary shadow-sm hover:bg-on-primary-container transition-colors duration-state-change ease-state-change">
+            <button id="official-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm px-md py-sm rounded-lg bg-primary text-on-primary shadow-sm hover:bg-on-primary-container transition-colors duration-state-change ease-state-change">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
               <span class="font-label text-label-lg" data-design-text-token="label-lg">Gerar PDF com Assinatura Digital (ICP-Brasil / gov.br)</span>
             </button>
           </footer>
         </form>
 
+      </section>
+
+      <!-- 4. Documentos Emitidos -->
+      <section aria-label="Documentos emitidos" class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-lg flex flex-col gap-md">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+          <h2 class="font-headline text-headline-sm text-on-surface">Documentos Emitidos</h2>
+          <select id="docs-patient" class="rounded-lg bg-surface-container-low/60 border border-outline-variant/80 font-body text-body-md text-on-surface px-sm py-xs">
+            <option value="">Selecione um paciente</option>
+            @foreach($patients as $p)
+              <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->display_code }})</option>
+            @endforeach
+          </select>
+        </header>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b border-outline-variant/60">
+                <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Tipo</th>
+                <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Título</th>
+                <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Criado em</th>
+                <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Aceite</th>
+                <th class="px-md py-sm font-label text-label-sm text-on-surface-variant text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="docs-tbody" class="divide-y divide-outline-variant/40">
+              <tr><td colspan="5" class="px-md py-sm text-on-surface-variant">Selecione um paciente para listar documentos.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
     </main>
@@ -410,6 +448,7 @@
 
           var mode = card.getAttribute('data-doc-mode');
           var sub = card.getAttribute('data-doc-sub');
+          window.currentDocSub = sub || 'relatorio';
           if (mode === 'contrato') {
             if (secContrato) secContrato.classList.remove('hidden');
             if (secOficial) secOficial.classList.add('hidden');
@@ -456,8 +495,144 @@
           setStep(Number(btn.getAttribute('data-step')));
         });
       });
+      async function submitContract() {
+        var patientSelect = document.getElementById('contract-patient');
+        var patientId = patientSelect ? patientSelect.value : '';
+        if (!patientId) { alert('Selecione um paciente.'); return; }
+        var payload = {
+          prof_name: (document.getElementById('prof-name') || {}).value || '',
+          prof_crp: (document.getElementById('prof-crp') || {}).value || '',
+          patient_id: patientId,
+          guardian: (document.getElementById('contract-guardian') || {}).value || '',
+          clause_freq: (document.getElementById('clause-freq') || {}).value || '',
+          clause_value: (document.getElementById('clause-value') || {}).value || '',
+          clause_cancel: (document.getElementById('clause-cancel') || {}).value || '',
+          clause_tech: (document.getElementById('clause-tech') || {}).value || '',
+        };
+        if (nextBtn) nextBtn.disabled = true;
+        try {
+          var res = await fetch('/patients/' + patientId + '/documents/contract', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') || {}).getAttribute('content') || '' },
+            body: JSON.stringify(payload),
+          });
+          var data = await res.json();
+          if (res.ok && data.success) {
+            alert('Contrato gerado com sucesso.');
+            window.location.href = '/documents/' + data.document_id + '/download';
+          } else {
+            alert((data && data.message) ? data.message : 'Não foi possível gerar o contrato.');
+          }
+        } catch (e) {
+          alert('Erro de comunicação.');
+        } finally {
+          if (nextBtn) nextBtn.disabled = false;
+        }
+      }
+
       if (prevBtn) prevBtn.addEventListener('click', function () { setStep(currentStep - 1); });
-      if (nextBtn) nextBtn.addEventListener('click', function () { setStep(currentStep + 1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () {
+        if (currentStep === 3) {
+          submitContract();
+        } else {
+          setStep(currentStep + 1);
+        }
+      });
+
+      async function submitOfficial() {
+        var patientSelect = document.getElementById('official-patient');
+        var patientId = patientSelect ? patientSelect.value : '';
+        if (!patientId) { alert('Selecione um paciente.'); return; }
+        var type = (window.currentDocSub === 'atestado') ? 'atestado' : 'relatorio';
+        var ident = (document.getElementById('doc-ident') || {}).value || '';
+        var demanda = (document.getElementById('doc-demanda') || {}).value || '';
+        var analise = (document.getElementById('doc-analise') || {}).value || '';
+        var conclusao = (document.getElementById('doc-conclusao') || {}).value || '';
+        var content = [ident, demanda, analise, conclusao].filter(Boolean).join('\n\n');
+        var devolutiva = document.querySelector('#section-oficial input[type="checkbox"]');
+        var devolutivaRealizada = devolutiva ? devolutiva.checked : false;
+        if (!devolutivaRealizada) { alert('Confirme que a entrevista devolutiva foi realizada.'); return; }
+        var btn = document.getElementById('official-submit-btn');
+        if (btn) btn.disabled = true;
+        try {
+          var res = await fetch('/patients/' + patientId + '/documents', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') || {}).getAttribute('content') || '' },
+            body: JSON.stringify({ type: type, content: content, devolutiva_realizada: devolutivaRealizada }),
+          });
+          var data = await res.json();
+          if (res.ok && data.success) {
+            alert('Documento gerado com sucesso.');
+            window.location.href = '/documents/' + data.document_id + '/download';
+          } else {
+            alert((data && data.message) ? data.message : 'Não foi possível gerar o documento.');
+          }
+        } catch (e) {
+          alert('Erro de comunicação.');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      var officialBtn = document.getElementById('official-submit-btn');
+      if (officialBtn) officialBtn.addEventListener('click', submitOfficial);
+
+      var docsPatient = document.getElementById('docs-patient');
+      var docsTbody = document.getElementById('docs-tbody');
+      if (docsTbody) {
+        docsTbody.addEventListener('click', async function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('.accept-doc-btn') : null;
+          if (!btn) return;
+          var id = btn.getAttribute('data-id');
+          if (!id) return;
+          btn.disabled = true;
+          try {
+            var res = await fetch('/documents/' + id + '/accept', {
+              method: 'POST',
+              headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') || {}).getAttribute('content') || '' },
+            });
+            var data = await res.json();
+            if (res.ok && data.success) {
+              if (docsPatient && docsPatient.value) docsPatient.dispatchEvent(new Event('change'));
+            } else {
+              alert((data && data.message) ? data.message : 'Não foi possível registrar o aceite.');
+              btn.disabled = false;
+            }
+          } catch (err) {
+            alert('Erro de comunicação.');
+            btn.disabled = false;
+          }
+        });
+      }
+      if (docsPatient && docsTbody) {
+        docsPatient.addEventListener('change', async function () {
+          var pid = docsPatient.value;
+          if (!pid) {
+            docsTbody.innerHTML = '<tr><td colspan="5" class="px-md py-sm text-on-surface-variant">Selecione um paciente para listar documentos.</td></tr>';
+            return;
+          }
+          try {
+            var res = await fetch('/patients/' + pid + '/documents', { headers: { 'Accept': 'application/json' } });
+            var data = await res.json();
+            if (!res.ok) throw new Error('fail');
+            if (!data.length) {
+              docsTbody.innerHTML = '<tr><td colspan="5" class="px-md py-sm text-on-surface-variant">Nenhum documento emitido.</td></tr>';
+              return;
+            }
+            docsTbody.innerHTML = data.map(function (d) {
+              return '<tr>' +
+                '<td class="px-md py-sm font-body text-body-sm text-on-surface">' + (d.type || '') + '</td>' +
+                '<td class="px-md py-sm font-body text-body-sm text-on-surface">' + (d.title || '') + '</td>' +
+                '<td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant">' + (d.created_at || '') + '</td>' +
+                '<td class="px-md py-sm font-label text-label-sm ' + (d.accepted_at ? 'text-secondary' : 'text-warning') + '">' + (d.accepted_at || 'Não') + (d.accepted_at ? '' : ' <button type="button" class="accept-doc-btn ml-sm font-label text-label-sm text-primary hover:underline" data-id="' + d.id + '">Aceitar</button>') + '</td>' +
+                '<td class="px-md py-sm text-right"><a href="/documents/' + d.id + '/download" class="font-label text-label-sm text-primary hover:underline">Baixar</a></td>' +
+              '</tr>';
+            }).join('');
+          } catch (e) {
+            docsTbody.innerHTML = '<tr><td colspan="5" class="px-md py-sm text-error">Erro ao carregar documentos.</td></tr>';
+          }
+        });
+      }
     })();
   </script>
 

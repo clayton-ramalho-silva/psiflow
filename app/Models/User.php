@@ -28,6 +28,7 @@ class User extends Authenticatable
         'email',
         'password',
         'crp_number',
+        'photo_path',
         'role',
     ];
 

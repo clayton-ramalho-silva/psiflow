@@ -2,6 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Módulo Financeiro &amp; Receita Saúde — PsiFlow</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Sometype+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
@@ -118,14 +119,14 @@
         <!-- COMPONENT: card-elevated -->
         <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-lg flex flex-col justify-between gap-sm">
           <header class="flex items-center justify-between gap-sm">
-            <h2 class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Receita Mensal (Dezembro)</h2>
+            <h2 class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Receita Mensal ({{ now()->format("m/Y") }})</h2>
             <span class="w-9 h-9 rounded-lg bg-secondary-container text-on-secondary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
               <span class="material-symbols-outlined text-title-md">payments</span>
             </span>
           </header>
           <div class="flex flex-col gap-xs">
-            <p class="font-display text-display-md-mobile text-on-surface tabular-nums" data-design-text-token="display-md-mobile">R$ 4.350,00</p>
-            <p class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">29 sessões pagas no período</p>
+            <p class="font-display text-display-md-mobile text-on-surface tabular-nums" data-design-text-token="display-md-mobile">R$ {{ number_format($summary["total"] ?? 0, 2, ",", ".") }}</p>
+            <p class="font-body text-body-sm text-secondary" data-design-text-token="body-sm">{{ $summary["count"] ?? 0 }} pagamentos no período</p>
           </div>
         </article>
 
@@ -139,8 +140,8 @@
             </span>
           </header>
           <div class="flex flex-col gap-xs">
-            <p class="font-display text-display-md-mobile text-on-surface tabular-nums" data-design-text-token="display-md-mobile">R$ 600,00</p>
-            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">4 sessões aguardando confirmação</p>
+            <p class="font-display text-display-md-mobile text-on-surface tabular-nums" data-design-text-token="display-md-mobile">R$ {{ number_format($summary["pending"] ?? 0, 2, ",", ".") }}</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">{{ $payments->where("receipt_issued", false)->count() }} aguardando confirmação</p>
           </div>
         </article>
 
@@ -154,8 +155,8 @@
             </span>
           </header>
           <div class="flex flex-col gap-xs">
-            <p class="font-display text-display-md-mobile text-on-surface tabular-nums" data-design-text-token="display-md-mobile">21 recibos</p>
-            <p class="font-body text-body-sm text-warning" data-design-text-token="body-sm">3 recebimentos sem recibo fiscal</p>
+            <p class="font-display text-display-md-mobile text-on-surface tabular-nums" data-design-text-token="display-md-mobile">{{ $summary["receipts_issued"] ?? 0 }} recibos</p>
+            <p class="font-body text-body-sm text-warning" data-design-text-token="body-sm">{{ $unissued->count() }} recebimentos sem recibo fiscal</p>
           </div>
         </article>
       </section>
@@ -190,33 +191,21 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-outline-variant/40">
+              @forelse ($unissued as $u)
               <tr>
-                <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">02/12/2026</td>
-                <td class="px-md py-sm font-title text-title-md text-on-surface">Ana Silva (P-0012)</td>
-                <td class="px-md py-sm font-body text-body-md text-on-surface-variant">Pix</td>
-                <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">R$ 150,00</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">{{ optional($u->payment_date)->format('d/m/Y') }}</td>
+                <td class="px-md py-sm font-title text-title-md text-on-surface">{{ $u->patient?->display_code ?? 'Paciente' }}</td>
+                <td class="px-md py-sm font-body text-body-md text-on-surface-variant">{{ $u->payer_type }}</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">R$ {{ number_format($u->amount, 2, ",", ".") }}</td>
                 <td class="px-md py-sm text-right">
-                  <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-warning text-on-warning font-label text-label-sm hover:opacity-90">Incluir no Lote</button>
+                  <button type="button" class="issue-receipt-btn inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-warning text-on-warning font-label text-label-sm hover:opacity-90" data-id="{{ $u->id }}">Incluir no Lote</button>
                 </td>
               </tr>
+              @empty
               <tr>
-                <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">01/12/2026</td>
-                <td class="px-md py-sm font-title text-title-md text-on-surface">Mariana Souza (P-0018)</td>
-                <td class="px-md py-sm font-body text-body-md text-on-surface-variant">Cartão</td>
-                <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">R$ 150,00</td>
-                <td class="px-md py-sm text-right">
-                  <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-warning text-on-warning font-label text-label-sm hover:opacity-90">Incluir no Lote</button>
-                </td>
+                <td colspan="5" class="px-md py-sm text-on-surface-variant">Nenhum pagamento pendente de recibo.</td>
               </tr>
-              <tr>
-                <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">30/11/2026</td>
-                <td class="px-md py-sm font-title text-title-md text-on-surface">João Pedro (P-0015)</td>
-                <td class="px-md py-sm font-body text-body-md text-on-surface-variant">Pix</td>
-                <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">R$ 150,00</td>
-                <td class="px-md py-sm text-right">
-                  <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-lg bg-warning text-on-warning font-label text-label-sm hover:opacity-90">Incluir no Lote</button>
-                </td>
-              </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
@@ -245,63 +234,42 @@
                   <th scope="col" class="px-md py-sm font-label text-label-sm text-on-surface-variant text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-outline-variant/40">
-                <tr>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">03/12</td>
-                  <td class="px-md py-sm font-body text-body-md text-on-surface">L. R. (P-0008)</td>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">150,00</td>
-                  <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Pago</span></td>
-                  <td class="px-md py-sm font-body text-body-sm text-on-surface-variant">Pix</td>
-                  <td class="px-md py-sm font-label text-label-sm text-secondary">Sim</td>
-                  <td class="px-md py-sm text-right">
-                    <button type="button" class="font-label text-label-sm text-primary hover:underline whitespace-nowrap">Ver recibo</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">03/12</td>
-                  <td class="px-md py-sm font-body text-body-md text-on-surface">R. F. (P-0021)</td>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">150,00</td>
-                  <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Pendente</span></td>
-                  <td class="px-md py-sm font-body text-body-sm text-on-surface-variant">Pix</td>
-                  <td class="px-md py-sm font-label text-label-sm text-on-surface-variant">Não</td>
-                  <td class="px-md py-sm text-right">
-                    <button type="button" class="font-label text-label-sm text-primary hover:underline whitespace-nowrap">Marcar pago</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">02/12</td>
-                  <td class="px-md py-sm font-body text-body-md text-on-surface">A. S. (P-0012)</td>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">150,00</td>
-                  <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Pago</span></td>
-                  <td class="px-md py-sm font-body text-body-sm text-on-surface-variant">Pix</td>
-                  <td class="px-md py-sm font-label text-label-sm text-warning">Não</td>
-                  <td class="px-md py-sm text-right">
-                    <button type="button" class="font-label text-label-sm text-primary hover:underline whitespace-nowrap">Emitir</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">01/12</td>
-                  <td class="px-md py-sm font-body text-body-md text-on-surface">M. S. (P-0018)</td>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">150,00</td>
-                  <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Pago</span></td>
-                  <td class="px-md py-sm font-body text-body-sm text-on-surface-variant">Cartão</td>
-                  <td class="px-md py-sm font-label text-label-sm text-warning">Não</td>
-                  <td class="px-md py-sm text-right">
-                    <button type="button" class="font-label text-label-sm text-primary hover:underline whitespace-nowrap">Emitir</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">30/11</td>
-                  <td class="px-md py-sm font-body text-body-md text-on-surface">C. A. (P-0012)</td>
-                  <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">150,00</td>
-                  <td class="px-md py-sm"><span class="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Pago</span></td>
-                  <td class="px-md py-sm font-body text-body-sm text-on-surface-variant">Dinheiro</td>
-                  <td class="px-md py-sm font-label text-label-sm text-secondary">Sim</td>
-                  <td class="px-md py-sm text-right">
-                    <button type="button" class="font-label text-label-sm text-primary hover:underline whitespace-nowrap">Ver recibo</button>
-                  </td>
-                </tr>
-              </tbody>
+            <tbody class="divide-y divide-outline-variant/40">
+              @forelse ($payments as $payment)
+              <tr>
+                <td class="px-md py-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">{{ optional($payment->payment_date)->format('d/m') }}</td>
+                <td class="px-md py-sm font-body text-body-md text-on-surface">{{ $payment->patient?->display_code ?? 'Paciente' }}</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-on-surface tabular-nums">{{ number_format($payment->amount, 2, ",", ".") }}</td>
+                <td class="px-md py-sm">
+                  @if($payment->status === 'paid')
+                    <span class="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Pago</span>
+                  @elseif($payment->status === 'cancelled')
+                    <span class="px-sm py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">Cancelado</span>
+                  @else
+                    <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Pendente</span>
+                  @endif
+                </td>
+                <td class="px-md py-sm font-body text-body-sm text-on-surface-variant">{{ $payment->payer_type }}</td>
+                <td class="px-md py-sm font-label text-label-sm {{ $payment->receipt_issued ? 'text-secondary' : 'text-warning' }}">{{ $payment->receipt_issued ? 'Sim' : 'Não' }}</td>
+                <td class="px-md py-sm text-right">
+                  <select class="action-select rounded-lg border border-outline-variant bg-surface px-sm py-xs font-label text-label-sm" data-id="{{ $payment->id }}">
+                    <option value="">Ações</option>
+                    @if($payment->status !== 'paid')
+                      <option value="mark-paid">Marcar pago</option>
+                    @endif
+                    <option value="issue-receipt" {{ $payment->receipt_issued ? 'disabled' : '' }}>{{ $payment->receipt_issued ? 'Ver recibo' : 'Emitir recibo' }}</option>
+                    @if($payment->receipt_issued)
+                      <option value="send-receipt">Enviar recibo</option>
+                    @endif
+                  </select>
+                </td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="7" class="px-md py-sm text-on-surface-variant">Nenhum lançamento no período.</td>
+              </tr>
+              @endforelse
+            </tbody>
             </table>
           </div>
         </article>
@@ -449,11 +417,172 @@
 
       var batchBtn = document.getElementById('generate-batch-btn');
       var batchFeedback = document.getElementById('batch-feedback');
-      if (batchBtn && batchFeedback) {
-        batchBtn.addEventListener('click', function () {
-          batchFeedback.classList.remove('hidden');
+      var competenciaSelect = document.getElementById('competencia-select');
+      var tenantId = '{{ session('tenant_id') ?? auth()->user()?->tenant_id }}';
+      if (batchBtn) {
+        batchBtn.addEventListener('click', async function () {
+          var value = competenciaSelect ? competenciaSelect.value : '';
+          var parts = value.split('-');
+          var year = parts[0] || new Date().getFullYear();
+          var month = parts[1] || (new Date().getMonth() + 1);
+          try {
+            var res = await fetch('/tenants/' + tenantId + '/receita-saude/batch?year=' + encodeURIComponent(year) + '&month=' + encodeURIComponent(month), {
+              method: 'GET',
+              headers: { 'Accept': 'text/plain' },
+            });
+            if (!res.ok) {
+              var err = await res.text();
+              alert(err || 'Não foi possível gerar o lote.');
+              return;
+            }
+            var blob = await res.blob();
+            var url = window.URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'receita-saude-' + year + '-' + String(month).padStart(2, '0') + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+            if (batchFeedback) batchFeedback.classList.remove('hidden');
+            setTimeout(function () { window.location.reload(); }, 1200);
+          } catch (e) {
+            alert('Erro de comunicação ao gerar o lote.');
+          }
         });
       }
+
+      var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+      document.querySelectorAll('.issue-receipt-btn').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var id = btn.getAttribute('data-id');
+          if (!id || btn.disabled) return;
+          try {
+            var res = await fetch('/ajax/payments/' + id + '/issue-receipt', {
+              method: 'POST',
+              headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            });
+            var data = await res.json();
+            if (res.ok && data.success) {
+              alert('Recibo emitido com sucesso. ID: ' + (data.receipt ? data.receipt.id : ''));
+              window.location.href = window.location.pathname + '?_ts=' + Date.now();
+            } else {
+              alert((data && data.message) ? data.message : 'Não foi possível emitir o recibo.');
+            }
+          } catch (e) {
+            alert('Erro de comunicação.');
+          }
+        });
+      });
+
+      document.querySelectorAll('.mark-paid-btn').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var id = btn.getAttribute('data-id');
+          if (!id) return;
+          try {
+            var res = await fetch('/ajax/payments/' + id + '/mark-paid', {
+              method: 'POST',
+              headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            });
+            var data = await res.json();
+            if (res.ok && data.success) {
+              window.location.href = window.location.pathname + '?_ts=' + Date.now();
+            } else {
+              alert((data && data.message) ? data.message : 'Não foi possível marcar como pago.');
+            }
+          } catch (e) {
+            alert('Erro de comunicação.');
+          }
+        });
+      });
+
+      document.querySelectorAll('.send-receipt-btn').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var id = btn.getAttribute('data-id');
+          if (!id) return;
+          try {
+            var res = await fetch('/ajax/payments/' + id + '/send-receipt', {
+              method: 'POST',
+              headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+            });
+            var data = await res.json();
+            if (res.ok && data.success) {
+              if (data.sent) {
+                alert('Recibo enviado para ' + data.email + '.');
+              } else {
+                alert('Recibo emitido, mas não foi possível enviar por e-mail' + (data.email ? ' (' + data.email + ')' : '') + '.');
+              }
+              window.location.href = window.location.pathname + '?_ts=' + Date.now();
+            } else {
+              alert((data && data.message) ? data.message : 'Não foi possível enviar o recibo.');
+            }
+          } catch (e) {
+            alert('Erro de comunicação.');
+          }
+        });
+      });
+
+      document.querySelectorAll('.action-select').forEach(function (sel) {
+        sel.addEventListener('change', async function () {
+          var id = sel.getAttribute('data-id');
+          var action = sel.value;
+          if (!id || !action) return;
+          sel.disabled = true;
+          try {
+            if (action === 'mark-paid') {
+              var res = await fetch('/ajax/payments/' + id + '/mark-paid', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+              });
+              var data = await res.json();
+              if (res.ok && data.success) {
+                window.location.href = window.location.pathname + '?_ts=' + Date.now();
+              } else {
+                alert((data && data.message) ? data.message : 'Não foi possível marcar como pago.');
+                sel.value = '';
+                sel.disabled = false;
+              }
+            } else if (action === 'issue-receipt') {
+              var res2 = await fetch('/ajax/payments/' + id + '/issue-receipt', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+              });
+              var data2 = await res2.json();
+              if (res2.ok && data2.success) {
+                alert('Recibo emitido com sucesso. ID: ' + (data2.receipt ? data2.receipt.id : ''));
+                window.location.href = window.location.pathname + '?_ts=' + Date.now();
+              } else {
+                alert((data2 && data2.message) ? data2.message : 'Não foi possível emitir o recibo.');
+                sel.value = '';
+                sel.disabled = false;
+              }
+            } else if (action === 'send-receipt') {
+              var res3 = await fetch('/ajax/payments/' + id + '/send-receipt', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+              });
+              var data3 = await res3.json();
+              if (res3.ok && data3.success) {
+                if (data3.sent) {
+                  alert('Recibo enviado para ' + data3.email + '.');
+                } else {
+                  alert('Recibo emitido, mas não foi possível enviar por e-mail' + (data3.email ? ' (' + data3.email + ')' : '') + '.');
+                }
+                window.location.href = window.location.pathname + '?_ts=' + Date.now();
+              } else {
+                alert((data3 && data3.message) ? data3.message : 'Não foi possível enviar o recibo.');
+                sel.value = '';
+                sel.disabled = false;
+              }
+            }
+          } catch (e) {
+            alert('Erro de comunicação.');
+            sel.value = '';
+            sel.disabled = false;
+          }
+        });
+      });
     })();
   </script>
 

@@ -183,6 +183,9 @@
             <form id="evolution-form" class="flex flex-col gap-md">
               <input type="hidden" id="patient-id" value="{{ $patient ? $patient->id : '' }}">
               <input type="hidden" id="appointment-id" value="{{ $appointment ? $appointment->id : '' }}">
+              @if($appointment && $appointment->price !== null)
+                <p class="font-body text-body-sm text-on-surface-variant">Ao salvar a evolução, será registrado um pagamento de R$ {{ number_format($appointment->price, 2, ',', '.') }} vinculado a esta sessão.</p>
+              @endif
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
                 <div class="flex flex-col gap-xs">
                   <label for="session-date" class="font-label text-label-sm text-on-surface">Data da Sessão</label>

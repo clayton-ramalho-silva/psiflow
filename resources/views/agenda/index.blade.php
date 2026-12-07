@@ -670,6 +670,18 @@
       var nextBtn = document.getElementById('next-week-btn');
       if (prevBtn) prevBtn.addEventListener('click', function () { navigateWeek(-1); });
       if (nextBtn) nextBtn.addEventListener('click', function () { navigateWeek(1); });
+
+      (async function () {
+        try {
+          var res = await fetch('/carreira/profile', { headers: { 'Accept': 'application/json' } });
+          if (!res.ok) return;
+          var data = await res.json();
+          if (data.calculated_session_price) {
+            var priceInput = document.getElementById('sched-price');
+            if (priceInput) priceInput.value = String(data.calculated_session_price).replace('.', ',');
+          }
+        } catch (e) {}
+      })();
     })();
   </script>
 

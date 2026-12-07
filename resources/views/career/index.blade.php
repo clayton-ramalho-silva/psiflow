@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="pt-BR"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Ferramentas de Carreira — PsiFlow</title>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Sometype+Mono:wght@500&amp;display=swap" rel="stylesheet">
@@ -57,6 +58,10 @@
           <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">work</span>
           <span class="sidebar-label truncate" data-design-text-token="label-md">Carreira</span>
         </a>
+        <a href="{{ route('profile.index') }}" title="Perfil" class="sidebar-link flex items-center gap-sm px-sm py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">person</span>
+          <span class="sidebar-label truncate" data-design-text-token="label-md">Perfil</span>
+        </a>
       </nav>
     </aside>
 
@@ -73,7 +78,11 @@
             </button>
 
             <div class="flex items-center gap-sm min-w-0">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYZpxYy980oojC0hhvj_t-2_ziVYHa71gtxZzJ4xyEPlzq4csQSCwPaA7N8bay3oSTqlab7HmoLYn7f96xAvvkiV5dtZ1XRmAjo1DcKwO5PBlnKQpBl69oNMaZThcdIYqIG4u-ofEOZ_j9sZ8_rQi_wr6boQ7jponDNdqvA9HmRE6S-slUvj1ALDYiSzbqSKNnbiGGadV0u7NyQiIGdKiHJ7sxevGUJ6_ZBnrvo2GI5-UHrKgQP0mt" alt="Foto de perfil da Dra. Camila Mendes" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+              @if(auth()->user()?->photo_path)
+                <img src="{{ asset('storage/' . auth()->user()->photo_path) }}" alt="Foto de perfil" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+              @else
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYZpxYy980oojC0hhvj_t-2_ziVYHa71gtxZzJ4xyEPlzq4csQSCwPaA7N8bay3oSTqlab7HmoLYn7f96xAvvkiV5dtZ1XRmAjo1DcKwO5PBlnKQpBl69oNMaZThcdIYqIG4u-ofEOZ_j9sZ8_rQi_wr6boQ7jponDNdqvA9HmRE6S-slUvj1ALDYiSzbqSKNnbiGGadV0u7NyQiIGdKiHJ7sxevGUJ6_ZBnrvo2GI5-UHrKgQP0mt" alt="Foto de perfil da Dra. Camila Mendes" class="w-9 h-9 rounded-full object-cover border border-outline-variant shrink-0">
+              @endif
               <div class="flex flex-col min-w-0">
                 <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">{{ auth()->user()?->name ?? 'Usuário' }}</span>
                 <span class="font-body text-body-sm text-on-surface-variant truncate hidden sm:inline" data-design-text-token="body-sm">{{ ($t = \App\Models\Tenant::find(session('tenant_id') ?? auth()->user()?->tenant_id))?->name ?? 'Tenant' }}@if(!empty($t?->profile_type)) · {{ $t->profile_type }}@endif @if(!empty($t?->plan)) · {{ $t->plan }}@endif @if(auth()->user()?->crp_number) · CRP {{ auth()->user()->crp_number }}@endif</span>
@@ -273,7 +282,7 @@
           </div>
 
           <footer class="pt-sm flex justify-end">
-            <button type="button" class="inline-flex items-center gap-xs px-md py-sm rounded-lg bg-primary text-on-primary shadow-sm hover:bg-on-primary-container font-label text-label-lg">
+            <button id="publish-profile-btn" type="button" class="inline-flex items-center gap-xs px-md py-sm rounded-lg bg-primary text-on-primary shadow-sm hover:bg-on-primary-container font-label text-label-lg">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
               <span>Publicar Página Profissional</span>
             </button>
@@ -429,6 +438,7 @@
         document.getElementById('res-sessions-month').textContent = 'Baseado em ' + sessionsMonth + ' sessões/mês (4 semanas)';
         document.getElementById('res-gross').textContent = formatBRL(gross);
         document.getElementById('res-net-display').textContent = formatBRL(net);
+        window.lastSessionPrice = perSession;
 
         var totalH = hours + study;
         var attendPct = totalH > 0 ? Math.round((hours / totalH) * 100) : 75;
@@ -460,6 +470,53 @@
       [approachEl, regEl, bioEl, waEl, igEl].forEach(function (el) {
         if (el) el.addEventListener('input', updateProfilePreview);
       });
+
+      async function loadProfile() {
+        try {
+          var res = await fetch('/carreira/profile', { headers: { 'Accept': 'application/json' } });
+          if (!res.ok) return;
+          var data = await res.json();
+          if (approachEl && data.approach) approachEl.value = data.approach;
+          if (regEl && data.crp_number) regEl.value = data.crp_number;
+          if (bioEl && data.bio) bioEl.value = data.bio;
+          if (waEl && data.whatsapp) waEl.value = data.whatsapp;
+          if (igEl && data.instagram) igEl.value = data.instagram;
+          updateProfilePreview();
+        } catch (e) {}
+      }
+      loadProfile();
+
+      var publishBtn = document.getElementById('publish-profile-btn');
+      if (publishBtn) {
+        publishBtn.addEventListener('click', async function () {
+          publishBtn.disabled = true;
+          try {
+            var payload = {
+              approach: approachEl ? approachEl.value : '',
+              crp_number: regEl ? regEl.value : '',
+              bio: bioEl ? bioEl.value : '',
+              whatsapp: waEl ? waEl.value : '',
+              instagram: igEl ? igEl.value : '',
+              calculated_session_price: window.lastSessionPrice || null,
+            };
+            var res = await fetch('/carreira/profile', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') || {}).getAttribute('content') || '' },
+              body: JSON.stringify(payload),
+            });
+            var data = await res.json();
+            if (res.ok && data.success) {
+              alert('Perfil publicado com sucesso.');
+            } else {
+              alert((data && data.message) ? data.message : 'Não foi possível publicar o perfil.');
+            }
+          } catch (e) {
+            alert('Erro de comunicação.');
+          } finally {
+            publishBtn.disabled = false;
+          }
+        });
+      }
     })();
   </script>
 

@@ -23,6 +23,8 @@ class Payment extends Model
         'amount',
         'payment_date',
         'payer_type',
+        'status',
+        'paid_at',
         'payer_name_enc',
         'payer_cpf_enc',
         'beneficiary_cpf_enc',
@@ -33,6 +35,8 @@ class Payment extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'payment_date' => 'date',
+        'status' => 'string',
+        'paid_at' => 'datetime',
         'receipt_issued' => 'boolean',
         'created_at' => 'datetime',
     ];

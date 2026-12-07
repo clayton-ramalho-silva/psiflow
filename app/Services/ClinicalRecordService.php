@@ -7,13 +7,15 @@ use App\Models\AuditLog;
 use App\Models\ClinicalRecord;
 use App\Models\Patient;
 use App\Models\User;
+use App\Models\Payment;
+use App\Services\PaymentService;
 use App\Services\Security\EnvelopeEncryptionService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 
 class ClinicalRecordService
 {
-    public function __construct(protected EnvelopeEncryptionService $encryption)
+    public function __construct(protected EnvelopeEncryptionService $encryption, protected ?PaymentService $payments = null)
     {
     }
 
@@ -56,6 +58,18 @@ class ClinicalRecordService
         if (! empty($data['appointment_id'])) {
             \App\Models\Appointment::where('id', $data['appointment_id'])
                 ->update(['clinical_record_id' => $record->id]);
+
+            $appointment = \App\Models\Appointment::find($data['appointment_id']);
+            if ($appointment && $appointment->price !== null) {
+                $payments = $this->payments ?? app(PaymentService::class);
+                $payments->create([
+                    'patient_id' => $patient->id,
+                    'amount' => $appointment->price,
+                    'payment_date' => $data['session_date'] ?? $appointment->starts_at?->toDateString() ?? now()->toDateString(),
+                    'payer_type' => 'titular',
+                    'clinical_record_id' => $record->id,
+                ], $author);
+            }
         }
 
         Event::dispatch(new ClinicalRecordCreated($record, $author));

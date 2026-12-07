@@ -4,14 +4,20 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Ajax\PatientAjaxController;
 use App\Http\Controllers\Ajax\ClinicalRecordAjaxController;
 use App\Http\Controllers\Ajax\AppointmentAjaxController;
+use App\Http\Controllers\Ajax\PaymentAjaxController;
 use App\Http\Controllers\ReceitaSaudeController;
+use App\Services\PaymentService;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\CareerController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TenantManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/profissional/{slug}', [CareerController::class, 'publicShow'])->name('career.public');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -38,6 +44,15 @@ Route::middleware(['auth', 'tenant', 'inactivity'])->prefix('ajax')->group(funct
     Route::post('appointments/{appointment}/start', [AppointmentAjaxController::class, 'start'])->name('ajax.appointments.start');
     Route::post('appointments/{appointment}/no-show', [AppointmentAjaxController::class, 'noShow'])->name('ajax.appointments.no-show');
     Route::post('appointments/{appointment}/reminder', [AppointmentAjaxController::class, 'reminder'])->name('ajax.appointments.reminder');
+
+    Route::get('payments', [PaymentAjaxController::class, 'index'])->name('ajax.payments.index');
+    Route::post('payments', [PaymentAjaxController::class, 'store'])->name('ajax.payments.store');
+    Route::get('payments/{payment}', [PaymentAjaxController::class, 'show'])->name('ajax.payments.show');
+    Route::put('payments/{payment}', [PaymentAjaxController::class, 'update'])->name('ajax.payments.update');
+    Route::post('payments/{payment}/mark-paid', [PaymentAjaxController::class, 'markPaid'])->name('ajax.payments.mark-paid');
+         Route::post('payments/{payment}/issue-receipt', [PaymentAjaxController::class, 'issueReceipt'])->name('ajax.payments.issue-receipt');
+     Route::post('payments/{payment}/send-receipt', [PaymentAjaxController::class, 'sendReceipt'])->name('ajax.payments.send-receipt');
+    Route::delete('payments/{payment}', [PaymentAjaxController::class, 'destroy'])->name('ajax.payments.destroy');
 });
 
 Route::middleware(['auth', 'tenant', 'inactivity'])->group(function () {
@@ -59,7 +74,8 @@ Route::middleware(['auth', 'tenant', 'inactivity'])->group(function () {
         $patient->save();
         return response()->json(['success' => true]);
     })->name('patients.archive');
-    Route::post('/documents/{document}/accept', [DocumentController::class, 'accept'])->name('documents.accept');
+         Route::post('/documents/{document}/accept', [DocumentController::class, 'accept'])->name('documents.accept');
+     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
 });
 
 Route::middleware(['auth', 'superadmin', 'inactivity'])->prefix('superadmin')->name('superadmin.')->group(function () {
@@ -328,9 +344,48 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
 
         return view('clinical-records.index', compact('patient', 'records', 'appointments', 'privateNotes', 'documents', 'firstSessionDate', 'sessionCount', 'appointment', 'sessionDate'));
     })->name('clinical-records.index');
-    Route::get('/financeiro', fn () => view('finance.index'))->name('finance.index');
-    Route::get('/documentos', fn () => view('documents.index'))->name('documents.index');
+    Route::get('/financeiro', function () {
+        $tenantId = session('tenant_id') ?? (auth()->user()->tenant_id ?? null);
+        $service = app(PaymentService::class);
+        $now = now();
+        $from = $now->copy()->startOfMonth();
+        $to = $now->copy()->endOfMonth();
+        $payments = $service->listForPeriod($from, $to, ['tenant_id' => $tenantId]);
+        $summary = $service->summaryForMonth($now->year, $now->month, $tenantId);
+        $unissued = $service->unissued($tenantId);
+
+        return view('finance.index', compact('payments', 'summary', 'unissued'));
+    })->name('finance.index');
+    Route::get('/documentos', function () {
+        $encryption = app(\App\Services\Security\EnvelopeEncryptionService::class);
+        $tenantId = session('tenant_id') ?? (auth()->user()->tenant_id ?? null);
+        $patients = \App\Models\Patient::where('tenant_id', $tenantId)->orderBy('created_at', 'desc')->get()->map(function ($patient) use ($encryption) {
+            $name = $patient->display_code;
+            try {
+                $name = $encryption->decryptField(
+                    base64_decode($patient->name_enc, true) ?: $patient->name_enc,
+                    (string) $patient->tenant_id,
+                    'patients',
+                    (string) $patient->id
+                );
+            } catch (\Throwable $e) {
+            }
+            return (object) [
+                'id' => $patient->id,
+                'display_code' => $patient->display_code,
+                'name' => $name,
+            ];
+        });
+        return view('documents.index', compact('patients'));
+    })->name('documents.index');
     Route::get('/carreira', fn () => view('career.index'))->name('career.index');
+    Route::get('/perfil', [ProfileController::class, 'index'])->name('profile.index');
+    Route::put('/perfil/info', [ProfileController::class, 'updateInfo'])->name('profile.info');
+    Route::put('/perfil/senha', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/perfil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
+    Route::delete('/perfil/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+    Route::get('/carreira/profile', [CareerController::class, 'show'])->name('career.profile.show');
+    Route::put('/carreira/profile', [CareerController::class, 'update'])->name('career.profile.update');
 
     Route::get('/dashboard', function () {
         return view('dashboard');
