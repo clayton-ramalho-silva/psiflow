@@ -115,7 +115,7 @@
           <p class="font-body text-body-md text-on-surface-variant">Visão de segurança da plataforma.</p>
         </section>
 
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md">
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-md">
           <article class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-md">
             <h2 class="font-label text-label-sm text-on-surface-variant">Cadeia de Auditoria</h2>
             <p class="font-display text-display-md-mobile text-on-surface">{{ $chainValid ? 'Íntegra' : 'Comprometida' }}</p>
@@ -124,42 +124,6 @@
             <h2 class="font-label text-label-sm text-on-surface-variant">Usuários</h2>
             <p class="font-display text-display-md-mobile text-on-surface">{{ $metrics['users_total'] }}</p>
           </article>
-          <article class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-md">
-            <h2 class="font-label text-label-sm text-on-surface-variant">MFA Ativo</h2>
-            <p class="font-display text-display-md-mobile text-on-surface">{{ $metrics['mfa_enabled'] }}</p>
-          </article>
-          <article class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-md">
-            <h2 class="font-label text-label-sm text-on-surface-variant">Sem MFA</h2>
-            <p class="font-display text-display-md-mobile text-on-surface">{{ $metrics['without_mfa'] }}</p>
-          </article>
-        </section>
-
-        <section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-hidden">
-          <header class="px-lg py-md border-b border-outline-variant/40">
-            <h2 class="font-headline text-headline-sm text-on-surface">Usuários sem MFA</h2>
-          </header>
-          <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-surface-container-low/70 border-b border-outline-variant/60">
-                  <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Nome</th>
-                  <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">E-mail</th>
-                  <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Função</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-outline-variant/40">
-                @forelse ($users->where('mfa_enabled', false) as $u)
-                <tr>
-                  <td class="px-md py-sm font-title text-title-md text-on-surface">{{ $u->name }}</td>
-                  <td class="px-md py-sm font-body text-body-sm text-on-surface-variant">{{ $u->email }}</td>
-                  <td class="px-md py-sm font-label text-label-sm text-on-surface">{{ $u->role }}</td>
-                </tr>
-                @empty
-                <tr><td colspan="3" class="px-md py-sm text-on-surface-variant">Todos os usuários possuem MFA.</td></tr>
-                @endforelse
-              </tbody>
-            </table>
-          </div>
         </section>
 </main>
 
