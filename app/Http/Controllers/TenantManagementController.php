@@ -21,8 +21,12 @@ class TenantManagementController extends Controller
         ];
 
         $tenants = \App\Models\Tenant::withCount('users')->orderBy('name')->get();
+        $plans = \App\Models\Plan::orderBy('price')->get()->map(function ($plan) {
+            $plan->tenants_count = \App\Models\Tenant::where('plan', $plan->slug)->count();
+            return $plan;
+        });
 
-        return view('superadmin.dashboard', compact('metrics', 'tenants'));
+        return view('superadmin.dashboard', compact('metrics', 'tenants', 'plans'));
     }
 
     public function index()
@@ -34,7 +38,8 @@ class TenantManagementController extends Controller
 
     public function create()
     {
-        return view('superadmin.tenants.create');
+        $plans = \App\Models\Plan::where('is_active', true)->orderBy('price')->get();
+        return view('superadmin.tenants.create', compact('plans'));
     }
 
     public function store(Request $request)
@@ -83,8 +88,9 @@ class TenantManagementController extends Controller
     public function edit(Tenant $tenant)
     {
         $admin = $tenant->users()->where('role', 'admin')->first() ?? $tenant->users()->first();
+        $plans = \App\Models\Plan::where('is_active', true)->orderBy('price')->get();
 
-        return view('superadmin.tenants.edit', compact('tenant', 'admin'));
+        return view('superadmin.tenants.edit', compact('tenant', 'admin', 'plans'));
     }
 
     public function update(Request $request, Tenant $tenant)

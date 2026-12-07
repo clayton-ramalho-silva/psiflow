@@ -11,6 +11,10 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TenantManagementController;
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\PlanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -81,6 +85,11 @@ Route::middleware(['auth', 'tenant', 'inactivity'])->group(function () {
 Route::middleware(['auth', 'superadmin', 'inactivity'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('dashboard', [TenantManagementController::class, 'dashboard'])->name('dashboard');
     Route::resource('tenants', TenantManagementController::class);
+    Route::get('audit', [AuditController::class, 'index'])->name('audit');
+    Route::get('security', [SecurityController::class, 'index'])->name('security');
+    Route::get('settings', [SettingsController::class, 'index'])->name('settings');
+    Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::resource('plans', PlanController::class);
 });
 
 Route::middleware(['auth', 'inactivity'])->group(function () {
