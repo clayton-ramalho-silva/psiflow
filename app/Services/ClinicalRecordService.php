@@ -53,6 +53,11 @@ class ClinicalRecordService
             'key_version' => $this->encryption->getKeyVersion(),
         ]);
 
+        if (! empty($data['appointment_id'])) {
+            \App\Models\Appointment::where('id', $data['appointment_id'])
+                ->update(['clinical_record_id' => $record->id]);
+        }
+
         Event::dispatch(new ClinicalRecordCreated($record, $author));
 
         return $record;

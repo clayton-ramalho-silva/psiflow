@@ -47,6 +47,7 @@ class ClinicalRecordAjaxController extends Controller
             'content' => ['required', 'string'],
             'session_date' => ['nullable', 'date'],
             'kind' => ['nullable', 'in:evolucao,anamnese,encaminhamento,encerramento'],
+            'appointment_id' => ['nullable', 'uuid'],
         ]);
 
         $patient = Patient::findOrFail($validated['patient_id']);
@@ -55,6 +56,7 @@ class ClinicalRecordAjaxController extends Controller
             'content' => $validated['content'],
             'session_date' => $validated['session_date'] ?? null,
             'kind' => $validated['kind'] ?? 'evolucao',
+            'appointment_id' => $validated['appointment_id'] ?? null,
         ], $request->user());
 
         $content = $validated['content'];

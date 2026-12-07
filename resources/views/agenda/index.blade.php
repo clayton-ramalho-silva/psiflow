@@ -2,6 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agenda Semanal — PsiFlow</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Sometype+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
@@ -116,18 +117,18 @@
         <div class="flex flex-wrap items-center gap-sm">
           <!-- Visualização (Dia / Semana / Mês) -->
           <div class="inline-flex rounded-lg bg-surface-container-lowest border border-outline-variant/60 p-xs" role="group" aria-label="Visualização do calendário">
-            <button type="button" class="px-sm py-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-sm">Dia</button>
-            <button type="button" class="px-sm py-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm">Semana</button>
-            <button type="button" class="px-sm py-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-sm">Mês</button>
+            <button type="button" data-view="day" class="view-btn px-sm py-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-sm">Dia</button>
+            <button type="button" data-view="week" class="view-btn px-sm py-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm">Semana</button>
+            <button type="button" data-view="month" class="view-btn px-sm py-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-sm">Mês</button>
           </div>
 
           <!-- Navegação de Datas -->
           <div class="inline-flex items-center gap-xs rounded-lg bg-surface-container-lowest border border-outline-variant/60 px-sm py-xs">
-            <button type="button" aria-label="Semana anterior" class="p-xs rounded hover:bg-surface-container-low text-on-surface-variant">
+            <button type="button" id="prev-week-btn" aria-label="Semana anterior" class="p-xs rounded hover:bg-surface-container-low text-on-surface-variant">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
             </button>
-            <span class="font-mono text-mono-sm text-on-surface tabular-nums px-xs" data-design-text-token="mono-sm">30 Nov – 05 Dez 2026</span>
-            <button type="button" aria-label="Próxima semana" class="p-xs rounded hover:bg-surface-container-low text-on-surface-variant">
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums px-xs" data-design-text-token="mono-sm">{{ $from->format('d M') }} – {{ $to->format('d M Y') }}</span>
+            <button type="button" id="next-week-btn" aria-label="Próxima semana" class="p-xs rounded hover:bg-surface-container-low text-on-surface-variant">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
             </button>
           </div>
@@ -172,180 +173,77 @@
         </span>
       </section>
 
-      <!-- 2. Grade Horária Semanal (Segunda a Sábado, 08h às 20h) -->
-      <section aria-label="Grade horária semanal" class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-x-auto">
+      <div id="view-week">
+      @php
+        $weekDays = [];
+        for ($i = 0; $i < 6; $i++) { $weekDays[] = $from->copy()->addDays($i); }
+        $weekSlots = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+        $dayNames = ['Segunda','Terca','Quarta','Quinta','Sexta','Sabado'];
+        $byDayHour = [];
+        foreach (($appointments ?? []) as $a) {
+            $d = $a->starts_at->toDateString();
+            $h = $a->starts_at->format('H:00');
+            $byDayHour[$d][$h][] = $a;
+        }
+      @endphp
+      <section aria-label="Grade horaria semanal" class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm overflow-x-auto">
         <div class="min-w-[840px]">
-
-          <!-- Cabeçalho dos Dias -->
           <div class="grid grid-cols-7 border-b border-outline-variant/60 bg-surface-container-low/60">
-            <div class="px-sm py-md font-label text-label-sm text-on-surface-variant text-center border-r border-outline-variant/40">Horário</div>
-            <div class="px-sm py-md text-center border-r border-outline-variant/40">
-              <span class="font-label text-label-sm text-on-surface block">Segunda</span>
-              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">30/11</span>
-            </div>
-            <div class="px-sm py-md text-center border-r border-outline-variant/40">
-              <span class="font-label text-label-sm text-on-surface block">Terça</span>
-              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">01/12</span>
-            </div>
-            <div class="px-sm py-md text-center border-r border-outline-variant/40">
-              <span class="font-label text-label-sm text-on-surface block">Quarta</span>
-              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">02/12</span>
-            </div>
-            <div class="px-sm py-md text-center border-r border-outline-variant/40 bg-primary-container/30">
-              <span class="font-label text-label-sm text-primary block">Quinta (Hoje)</span>
-              <span class="font-mono text-mono-sm text-primary tabular-nums">03/12</span>
-            </div>
-            <div class="px-sm py-md text-center border-r border-outline-variant/40">
-              <span class="font-label text-label-sm text-on-surface block">Sexta</span>
-              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">04/12</span>
-            </div>
-            <div class="px-sm py-md text-center">
-              <span class="font-label text-label-sm text-on-surface block">Sábado</span>
-              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">05/12</span>
-            </div>
+            <div class="px-sm py-md font-label text-label-sm text-on-surface-variant text-center border-r border-outline-variant/40">Horario</div>
+            @foreach($weekDays as $day)
+              <div class="px-sm py-md text-center border-r border-outline-variant/40">
+                <span class="font-label text-label-sm text-on-surface block">{{ $dayNames[$day->dayOfWeekIso - 1] ?? $day->format('D') }}</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">{{ $day->format('d/m') }}</span>
+              </div>
+            @endforeach
           </div>
-
-          <!-- Linhas de Horários -->
           <div class="divide-y divide-outline-variant/40">
-
-            <!-- 08:00 -->
-            <div class="grid grid-cols-7 min-h-[76px]">
-              <div class="px-sm py-sm font-mono text-mono-sm text-on-surface-variant text-center border-r border-outline-variant/40 tabular-nums">08:00</div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-surface-variant text-on-surface-variant p-xs flex flex-col justify-between" data-modality="Presencial">
-                  <span class="font-label text-label-sm">Supervisão Clínica</span>
-                  <span class="font-body text-body-sm">Bloqueado</span>
-                </div>
+            @foreach($weekSlots as $slot)
+              <div class="grid grid-cols-7 min-h-[60px]">
+                <div class="px-sm py-sm font-mono text-mono-sm text-on-surface-variant text-center border-r border-outline-variant/40 tabular-nums">{{ $slot }}</div>
+                @foreach($weekDays as $day)
+                  <div class="p-xs border-r border-outline-variant/40">
+                    @foreach($byDayHour[$day->toDateString()][$slot] ?? [] as $a)
+                      <div class="session-block h-full rounded-lg bg-primary-container text-on-primary-container p-xs flex flex-col justify-between" data-modality="{{ ucfirst($a->modality ?? 'Presencial') }}">
+                        <span class="font-label text-label-sm">{{ $a->patient_label ?? 'Agendamento' }}</span>
+                        <span class="font-body text-body-sm">{{ $a->status ?? '' }}</span>
+                        @if(!empty($a->patient_id))
+                          <a href="/prontuario/{{ $a->patient_id }}?appointment={{ $a->id }}&date={{ $a->starts_at ? $a->starts_at->toDateString() : '' }}" class="font-label text-label-sm underline">Ver sessão</a>
+                        @endif
+                      </div>
+                    @endforeach
+                  </div>
+                @endforeach
               </div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-secondary-container text-on-secondary-container p-xs flex flex-col justify-between" data-modality="Online">
-                  <span class="font-label text-label-sm">L. R. (P-0008)</span>
-                  <a href="#" class="font-label text-label-sm underline">Criar Evolução</a>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40 bg-primary-container/15"></div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs"></div>
-            </div>
-
-            <!-- 10:00 -->
-            <div class="grid grid-cols-7 min-h-[76px]">
-              <div class="px-sm py-sm font-mono text-mono-sm text-on-surface-variant text-center border-r border-outline-variant/40 tabular-nums">10:00</div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-secondary-container text-on-secondary-container p-xs flex flex-col justify-between" data-modality="Online">
-                  <span class="font-label text-label-sm">A. S. (P-0012)</span>
-                  <span class="font-body text-body-sm">Atendida · Online</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-warning-container text-on-warning-container border border-warning/30 p-xs flex flex-col justify-between" data-modality="Presencial">
-                  <span class="font-label text-label-sm">C. A. (P-0012)</span>
-                  <span class="font-label text-label-sm">Sem prontuário</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs border-r border-outline-variant/40 bg-primary-container/15">
-                <div class="session-block h-full rounded-lg bg-secondary-container text-on-secondary-container p-xs flex flex-col justify-between" data-modality="Presencial">
-                  <span class="font-label text-label-sm">L. R. (P-0008)</span>
-                  <a href="#" class="font-label text-label-sm underline">Criar Evolução</a>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-primary-container text-on-primary-container p-xs flex flex-col justify-between" data-modality="Online">
-                  <span class="font-label text-label-sm">M. S. (P-0018)</span>
-                  <span class="font-body text-body-sm">Confirmada · Online</span>
-                </div>
-              </div>
-              <div class="p-xs">
-                <div class="session-block h-full rounded-lg bg-primary-container text-on-primary-container p-xs flex flex-col justify-between" data-modality="Presencial">
-                  <span class="font-label text-label-sm">R. F. (P-0021)</span>
-                  <span class="font-body text-body-sm">Presencial</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 14:00 -->
-            <div class="grid grid-cols-7 min-h-[76px]">
-              <div class="px-sm py-sm font-mono text-mono-sm text-on-surface-variant text-center border-r border-outline-variant/40 tabular-nums">14:00</div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-secondary-container text-on-secondary-container p-xs flex flex-col justify-between" data-modality="Online">
-                  <span class="font-label text-label-sm">J. P. (P-0015)</span>
-                  <span class="font-body text-body-sm">Atendida · Online</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-warning-container text-on-warning-container border border-warning/30 p-xs flex flex-col justify-between" data-modality="Online">
-                  <span class="font-label text-label-sm">A. C. (P-0042)</span>
-                  <span class="font-label text-label-sm">Sem prontuário</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40 bg-primary-container/15">
-                <div class="session-block h-full rounded-lg bg-primary-container text-on-primary-container border border-primary/40 p-xs flex flex-col justify-between" data-modality="Online">
-                  <span class="font-label text-label-sm">M. S. (P-0018)</span>
-                  <span class="font-body text-body-sm">Próxima · Online</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs"></div>
-            </div>
-
-            <!-- 16:00 -->
-            <div class="grid grid-cols-7 min-h-[76px]">
-              <div class="px-sm py-sm font-mono text-mono-sm text-on-surface-variant text-center border-r border-outline-variant/40 tabular-nums">16:00</div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-secondary-container text-on-secondary-container p-xs flex flex-col justify-between" data-modality="Presencial">
-                  <span class="font-label text-label-sm">C. A. (P-0012)</span>
-                  <span class="font-body text-body-sm">Atendida</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-surface-variant text-on-surface-variant p-xs flex flex-col justify-between" data-modality="Presencial">
-                  <span class="font-label text-label-sm">Estudo / Prontuários</span>
-                  <span class="font-body text-body-sm">Recorrência</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40 bg-primary-container/15">
-                <div class="session-block h-full rounded-lg bg-primary-container text-on-primary-container p-xs flex flex-col justify-between" data-modality="Online">
-                  <span class="font-label text-label-sm">R. F. (P-0021)</span>
-                  <span class="font-body text-body-sm">16:30 · Online</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-primary-container text-on-primary-container p-xs flex flex-col justify-between" data-modality="Presencial">
-                  <span class="font-label text-label-sm">A. S. (P-0012)</span>
-                  <span class="font-body text-body-sm">Presencial</span>
-                </div>
-              </div>
-              <div class="p-xs"></div>
-            </div>
-
-            <!-- 18:00 - 20:00 -->
-            <div class="grid grid-cols-7 min-h-[76px]">
-              <div class="px-sm py-sm font-mono text-mono-sm text-on-surface-variant text-center border-r border-outline-variant/40 tabular-nums">18:00 – 20:00</div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs border-r border-outline-variant/40">
-                <div class="session-block h-full rounded-lg bg-secondary-container text-on-secondary-container p-xs flex flex-col justify-between" data-modality="Online">
-                  <span class="font-label text-label-sm">M. S. (P-0018)</span>
-                  <span class="font-body text-body-sm">Atendida</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs border-r border-outline-variant/40 bg-primary-container/15">
-                <div class="session-block h-full rounded-lg bg-primary-container text-on-primary-container p-xs flex flex-col justify-between" data-modality="Presencial">
-                  <span class="font-label text-label-sm">J. P. (P-0015)</span>
-                  <span class="font-body text-body-sm">Confirmada · Presencial</span>
-                </div>
-              </div>
-              <div class="p-xs border-r border-outline-variant/40"></div>
-              <div class="p-xs"></div>
-            </div>
-
+            @endforeach
           </div>
         </div>
       </section>
+    </div>
+
+<div id="view-day" class="hidden bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm mb-md">
+          <h2 id="day-title" class="font-headline text-headline-sm text-on-surface">Agenda do Dia</h2>
+          <div class="inline-flex items-center gap-xs rounded-lg bg-surface-container-low border border-outline-variant/60 px-sm py-xs">
+            <button id="prev-day-btn" type="button" class="p-xs rounded hover:bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined">chevron_left</span></button>
+            <input id="day-date-input" type="date" class="bg-transparent border-0 font-mono text-mono-sm text-on-surface tabular-nums focus:outline-none">
+            <button id="next-day-btn" type="button" class="p-xs rounded hover:bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined">chevron_right</span></button>
+          </div>
+        </div>
+        <div id="day-appointments" class="flex flex-col gap-sm"></div>
+      </div>
+
+      <div id="view-month" class="hidden bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-lg">
+        <div class="flex items-center justify-between mb-md">
+          <button id="prev-month-btn" type="button" class="p-xs rounded hover:bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined">chevron_left</span></button>
+          <h2 id="month-title" class="font-headline text-headline-sm text-on-surface"></h2>
+          <button id="next-month-btn" type="button" class="p-xs rounded hover:bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined">chevron_right</span></button>
+        </div>
+        <div class="grid grid-cols-7 gap-xs mb-xs text-center font-label text-label-sm text-on-surface-variant">
+          <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+        </div>
+        <div id="month-grid" class="grid grid-cols-7 gap-xs"></div>
+      </div>
 
     </main>
 
@@ -369,10 +267,9 @@
         <div class="flex flex-col gap-xs">
           <label for="sched-patient" class="font-label text-label-sm text-on-surface">Paciente</label>
           <select id="sched-patient" class="rounded-lg bg-surface-container-low/60 border border-outline-variant/80 font-body text-body-md text-on-surface px-sm py-xs focus:outline-none focus:ring-2 focus:ring-primary">
-            <option value="Ana">Ana Silva (P-0012)</option>
-            <option value="Mariana">Mariana Souza (P-0018)</option>
-            <option value="Rafael">Rafael Ferreira (P-0021)</option>
-            <option value="Caio">Caio Almeida (P-0012)</option>
+            @foreach(($patients ?? []) as $patient)
+              <option value="{{ $patient->id }}">{{ $patient->name }} ({{ $patient->display_code }})</option>
+            @endforeach
           </select>
         </div>
 
@@ -514,9 +411,46 @@
         });
       }
       if (form) {
-        form.addEventListener('submit', function (e) {
+        form.addEventListener('submit', async function (e) {
           e.preventDefault();
-          closeModal();
+          var patientId = document.getElementById('sched-patient') ? document.getElementById('sched-patient').value : '';
+          var date = document.getElementById('sched-date') ? document.getElementById('sched-date').value : '';
+          var startTime = document.getElementById('sched-start') ? document.getElementById('sched-start').value : '';
+          var endTime = document.getElementById('sched-end') ? document.getElementById('sched-end').value : '';
+          var modalityRaw = document.getElementById('sched-modality') ? document.getElementById('sched-modality').value : 'Presencial';
+          var modality = modalityRaw === 'Online' ? 'online' : 'presencial';
+          var priceRaw = document.getElementById('sched-price') ? document.getElementById('sched-price').value : '';
+          var price = priceRaw.replace(',', '.').trim();
+          var reminder = document.getElementById('reminder-checkbox') && document.getElementById('reminder-checkbox').checked ? 'email' : 'none';
+
+          var csrf = document.querySelector('meta[name="csrf-token"]');
+          var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+          if (csrf) headers['X-CSRF-TOKEN'] = csrf.getAttribute('content');
+
+          try {
+            var res = await fetch('/ajax/appointments', {
+              method: 'POST',
+              headers: headers,
+              body: JSON.stringify({
+                patient_id: patientId,
+                date: date,
+                start_time: startTime,
+                end_time: endTime,
+                modality: modality,
+                price: price || null,
+                reminder_channel: reminder,
+              }),
+            });
+            var data = await res.json();
+            if (res.ok && data.success) {
+              closeModal();
+              window.location.reload();
+            } else {
+              alert((data && data.message) ? data.message : 'Não foi possível agendar.');
+            }
+          } catch (err) {
+            alert('Erro de comunicação ao agendar.');
+          }
         });
       }
 
@@ -550,9 +484,203 @@
           });
         });
       }
+
+      var viewBtns = document.querySelectorAll('.view-btn');
+      var viewWeek = document.getElementById('view-week');
+      var viewDay = document.getElementById('view-day');
+      var viewMonth = document.getElementById('view-month');
+      var currentView = 'week';
+      var monthCursor = new Date();
+
+      function setActiveViewBtn(view) {
+        viewBtns.forEach(function (b) {
+          var isActive = b.getAttribute('data-view') === view;
+          b.classList.toggle('bg-primary-container', isActive);
+          b.classList.toggle('text-on-primary-container', isActive);
+          b.classList.toggle('text-on-surface-variant', !isActive);
+        });
+      }
+
+      function switchView(view) {
+        currentView = view;
+        if (viewWeek) viewWeek.classList.toggle('hidden', view !== 'week');
+        if (viewDay) viewDay.classList.toggle('hidden', view !== 'day');
+        if (viewMonth) viewMonth.classList.toggle('hidden', view !== 'month');
+        setActiveViewBtn(view);
+        if (view === 'day') {
+          var dayInput0 = document.getElementById('day-date-input');
+          if (dayInput0 && !dayInput0.value) {
+            dayInput0.value = new Date().toISOString().slice(0, 10);
+          }
+          loadDay(dayInput0 && dayInput0.value ? dayInput0.value : new Date().toISOString().slice(0, 10));
+        }
+        if (view === 'month') {
+          loadMonth(monthCursor.getFullYear(), monthCursor.getMonth());
+        }
+      }
+
+      viewBtns.forEach(function (b) {
+        b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); });
+      });
+      setActiveViewBtn('week');
+
+      function loadDay(dateStr) {
+        var container = document.getElementById('day-appointments');
+        var title = document.getElementById('day-title');
+        var dayInput = document.getElementById('day-date-input');
+        if (dayInput) dayInput.value = dateStr;
+        if (title) {
+          var d = new Date(dateStr + 'T00:00:00');
+          title.textContent = 'Agenda do Dia — ' + d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+        }
+        if (!container) return;
+        container.innerHTML = '<p class="text-on-surface-variant">Carregando...</p>';
+        fetch('/ajax/appointments?from=' + encodeURIComponent(dateStr) + '&to=' + encodeURIComponent(dateStr))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            container.innerHTML = '';
+            var items = (data && data.data) ? data.data : [];
+            items.sort(function (a, b) { return (a.starts_at || '').localeCompare(b.starts_at || ''); });
+            if (!items.length) {
+              container.innerHTML = '<div class="rounded-lg border border-dashed border-outline-variant/60 p-lg text-center text-on-surface-variant">Nenhum agendamento para este dia.</div>';
+              return;
+            }
+            items.forEach(function (a) {
+              var card = document.createElement('div');
+              card.className = 'rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-md flex flex-col sm:flex-row sm:items-center gap-sm shadow-sm';
+              var time = (a.starts_at || '').slice(11, 16);
+              var endt = (a.ends_at || '').slice(11, 16);
+              var timeEl = document.createElement('div');
+              timeEl.className = 'font-mono text-mono-md text-on-surface tabular-nums shrink-0 w-20';
+              timeEl.textContent = time + (endt ? ' – ' + endt : '');
+              card.appendChild(timeEl);
+
+              var info = document.createElement('div');
+              info.className = 'flex-1 flex flex-col gap-xs';
+              var name = document.createElement('span');
+              name.className = 'font-label text-label-lg text-on-surface';
+              name.textContent = a.patient_label || 'Bloqueio / Recorrência';
+              info.appendChild(name);
+              var meta = document.createElement('span');
+              meta.className = 'font-body text-body-sm text-on-surface-variant';
+              meta.textContent = (a.modality || '') + ' · ' + (a.status || '');
+              info.appendChild(meta);
+              card.appendChild(info);
+
+              if (a.patient_id) {
+                var link = document.createElement('a');
+                link.href = '/prontuario/' + a.patient_id + '?appointment=' + a.id + '&date=' + (a.starts_at || '').slice(0, 10);
+                link.className = 'inline-flex items-center justify-center px-md py-xs rounded-lg bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container shrink-0';
+                link.textContent = 'Ver sessão';
+                card.appendChild(link);
+              }
+              container.appendChild(card);
+            });
+          })
+          .catch(function () { container.innerHTML = '<p class="text-on-surface-variant">Erro ao carregar.</p>'; });
+      }
+
+      function loadMonth(year, month) {
+        var title = document.getElementById('month-title');
+        if (title) {
+          title.textContent = new Date(year, month, 1).toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+        }
+        var first = new Date(year, month, 1);
+        var last = new Date(year, month + 1, 0);
+        var from = first.toISOString().slice(0, 10);
+        var to = last.toISOString().slice(0, 10);
+        var grid = document.getElementById('month-grid');
+        if (grid) grid.innerHTML = '';
+        fetch('/ajax/appointments?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var items = (data && data.data) ? data.data : [];
+            var byDate = {};
+            items.forEach(function (a) {
+              var d = (a.starts_at || '').slice(0, 10);
+              if (!byDate[d]) byDate[d] = [];
+              byDate[d].push(a);
+            });
+            var startDay = (first.getDay() + 6) % 7;
+            var daysInMonth = last.getDate();
+            if (!grid) return;
+            for (var i = 0; i < startDay; i++) {
+              var empty = document.createElement('div');
+              empty.className = 'p-xs';
+              grid.appendChild(empty);
+            }
+            for (var day = 1; day <= daysInMonth; day++) {
+              var dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+              var cell = document.createElement('button');
+              cell.type = 'button';
+              cell.className = 'rounded-lg border border-outline-variant/40 p-xs min-h-[60px] text-left hover:bg-surface-container-low';
+              var count = (byDate[dateStr] || []).length;
+              cell.innerHTML = '<span class="font-mono text-mono-sm tabular-nums">' + day + '</span>' +
+                (count ? '<span class="block mt-xs text-xs text-primary font-label">' + count + ' agend.</span>' : '');
+              cell.addEventListener('click', (function (ds) {
+                return function () { loadDay(ds); switchView('day'); };
+              })(dateStr));
+              grid.appendChild(cell);
+            }
+          })
+          .catch(function () { if (grid) grid.innerHTML = '<p class="text-on-surface-variant">Erro ao carregar.</p>'; });
+      }
+
+      var prevMonthBtn = document.getElementById('prev-month-btn');
+      var nextMonthBtn = document.getElementById('next-month-btn');
+      if (prevMonthBtn) prevMonthBtn.addEventListener('click', function () {
+        monthCursor.setMonth(monthCursor.getMonth() - 1);
+        loadMonth(monthCursor.getFullYear(), monthCursor.getMonth());
+      });
+      if (nextMonthBtn) nextMonthBtn.addEventListener('click', function () {
+        monthCursor.setMonth(monthCursor.getMonth() + 1);
+        loadMonth(monthCursor.getFullYear(), monthCursor.getMonth());
+      });
+
+      var prevDayBtn = document.getElementById('prev-day-btn');
+      var nextDayBtn = document.getElementById('next-day-btn');
+      var dayDateInput = document.getElementById('day-date-input');
+      if (prevDayBtn) prevDayBtn.addEventListener('click', function () {
+        if (!dayDateInput || !dayDateInput.value) return;
+        var d = new Date(dayDateInput.value + 'T00:00:00');
+        d.setDate(d.getDate() - 1);
+        loadDay(d.toISOString().slice(0, 10));
+      });
+      if (nextDayBtn) nextDayBtn.addEventListener('click', function () {
+        if (!dayDateInput || !dayDateInput.value) return;
+        var d = new Date(dayDateInput.value + 'T00:00:00');
+        d.setDate(d.getDate() + 1);
+        loadDay(d.toISOString().slice(0, 10));
+      });
+      if (dayDateInput) dayDateInput.addEventListener('change', function () {
+        if (dayDateInput.value) loadDay(dayDateInput.value);
+      });
+
+      function navigateWeek(offset) {
+        var base = (window.AGENDA_INITIAL && window.AGENDA_INITIAL.from) ? window.AGENDA_INITIAL.from : new Date().toISOString().slice(0, 10);
+        var d = new Date(base + 'T00:00:00');
+        d.setDate(d.getDate() + (offset * 7));
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        window.location.href = '/agenda?week=' + y + '-' + m + '-' + day;
+      }
+
+      var prevBtn = document.getElementById('prev-week-btn');
+      var nextBtn = document.getElementById('next-week-btn');
+      if (prevBtn) prevBtn.addEventListener('click', function () { navigateWeek(-1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { navigateWeek(1); });
     })();
   </script>
 
 
 
+<script>
+  window.AGENDA_INITIAL = {!! json_encode([
+    'from' => isset($from) ? $from->toDateString() : now()->startOfWeek()->toDateString(),
+    'to' => isset($to) ? $to->toDateString() : now()->endOfWeek()->toDateString(),
+    'appointments' => $appointmentData ?? [],
+    'patients' => $patientData ?? [],
+  ]) !!};
+</script>
 </body></html>

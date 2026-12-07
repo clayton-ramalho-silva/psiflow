@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Ajax\PatientAjaxController;
 use App\Http\Controllers\Ajax\ClinicalRecordAjaxController;
+use App\Http\Controllers\Ajax\AppointmentAjaxController;
 use App\Http\Controllers\ReceitaSaudeController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\TenantManagementController;
@@ -28,6 +29,15 @@ Route::middleware(['auth', 'tenant', 'inactivity'])->prefix('ajax')->group(funct
     Route::post('clinical-records/autosave-draft', [ClinicalRecordAjaxController::class, 'autosaveDraft'])->name('ajax.clinical-records.autosave');
     Route::post('clinical-records/store', [ClinicalRecordAjaxController::class, 'store'])->name('ajax.clinical-records.store');
     Route::post('clinical-records/{record}/correction', [ClinicalRecordAjaxController::class, 'correct'])->name('ajax.clinical-records.correction');
+
+    Route::get('appointments', [AppointmentAjaxController::class, 'index'])->name('ajax.appointments.index');
+    Route::post('appointments', [AppointmentAjaxController::class, 'store'])->name('ajax.appointments.store');
+    Route::get('appointments/{appointment}', [AppointmentAjaxController::class, 'show'])->name('ajax.appointments.show');
+    Route::put('appointments/{appointment}', [AppointmentAjaxController::class, 'update'])->name('ajax.appointments.update');
+    Route::post('appointments/{appointment}/cancel', [AppointmentAjaxController::class, 'cancel'])->name('ajax.appointments.cancel');
+    Route::post('appointments/{appointment}/start', [AppointmentAjaxController::class, 'start'])->name('ajax.appointments.start');
+    Route::post('appointments/{appointment}/no-show', [AppointmentAjaxController::class, 'noShow'])->name('ajax.appointments.no-show');
+    Route::post('appointments/{appointment}/reminder', [AppointmentAjaxController::class, 'reminder'])->name('ajax.appointments.reminder');
 });
 
 Route::middleware(['auth', 'tenant', 'inactivity'])->group(function () {
@@ -87,10 +97,58 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
 
         return view('patients.index', compact('patients'));
     })->name('patients.index');
-    Route::get('/agenda', fn () => view('agenda.index'))->name('agenda.index');
+    Route::get('/agenda', function (\Illuminate\Http\Request $request) {
+        $encryption = app(\App\Services\Security\EnvelopeEncryptionService::class);
+
+        $patients = \App\Models\Patient::orderBy('created_at', 'desc')->get()->map(function ($patient) use ($encryption) {
+            $name = $patient->display_code;
+            try {
+                $name = $encryption->decryptField(
+                    base64_decode($patient->name_enc, true) ?: $patient->name_enc,
+                    (string) $patient->tenant_id,
+                    'patients',
+                    (string) $patient->id
+                );
+            } catch (\Throwable $e) {
+                // keep display code as fallback
+            }
+
+            return (object) [
+                'id' => $patient->id,
+                'display_code' => $patient->display_code,
+                'name' => $name,
+            ];
+        });
+
+        $weekStart = $request->query('week');
+        $from = $weekStart ? \Carbon\Carbon::parse($weekStart)->startOfWeek() : now()->startOfWeek();
+        $to = $from->copy()->endOfWeek();
+        $appointments = app(\App\Services\AppointmentService::class)->listForPeriod($from, $to);
+
+        $appointmentData = $appointments->map(fn ($a) => [
+            'id' => (string) $a->id,
+            'patient_id' => (string) $a->patient_id,
+            'patient_label' => $a->patient_label,
+            'professional_id' => (string) $a->professional_id,
+            'starts_at' => $a->starts_at?->toIso8601String(),
+            'ends_at' => $a->ends_at?->toIso8601String(),
+            'modality' => $a->modality,
+            'status' => $a->status,
+            'reminder_channel' => $a->reminder_channel,
+        ])->values()->all();
+
+        $patientData = $patients->map(fn ($p) => [
+            'id' => (string) $p->id,
+            'display_code' => $p->display_code,
+            'name' => $p->name,
+        ])->values()->all();
+
+        return view('agenda.index', compact('patients', 'appointments', 'from', 'to', 'appointmentData', 'patientData'));
+    })->name('agenda.index');
     Route::get('/prontuario/{patient?}', function ($patientId = null) {
         $patient = null;
                         $records = collect();
+        $appointments = collect();
         $privateNotes = collect();
         $documents = collect();
         $firstSessionDate = null;
@@ -207,6 +265,18 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                     ]);
                 }
 
+                // appointments for this patient
+                $appts = \App\Models\Appointment::where('patient_id', $model->id)->orderBy('starts_at')->get();
+                foreach ($appts as $ap) {
+                    $appointments->push((object) [
+                        'id' => $ap->id,
+                        'starts_at' => $ap->starts_at,
+                        'ends_at' => $ap->ends_at,
+                        'status' => $ap->status,
+                        'modality' => $ap->modality,
+                    ]);
+                }
+
                 // clinical records
                 $crs = \App\Models\ClinicalRecord::where('patient_id', $model->id)
                     ->orderBy('created_at', 'desc')
@@ -246,7 +316,17 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
                 }
             }
         }
-        return view('clinical-records.index', compact('patient', 'records', 'privateNotes', 'documents', 'firstSessionDate', 'sessionCount'));
+        $appointment = null;
+        if (request('appointment')) {
+            $appointment = \App\Models\Appointment::find(request('appointment'));
+        }
+
+        $sessionDate = request('date');
+        if (! $sessionDate && $appointment && $appointment->starts_at) {
+            $sessionDate = $appointment->starts_at->toDateString();
+        }
+
+        return view('clinical-records.index', compact('patient', 'records', 'appointments', 'privateNotes', 'documents', 'firstSessionDate', 'sessionCount', 'appointment', 'sessionDate'));
     })->name('clinical-records.index');
     Route::get('/financeiro', fn () => view('finance.index'))->name('finance.index');
     Route::get('/documentos', fn () => view('documents.index'))->name('documents.index');

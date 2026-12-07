@@ -182,10 +182,11 @@
 
             <form id="evolution-form" class="flex flex-col gap-md">
               <input type="hidden" id="patient-id" value="{{ $patient ? $patient->id : '' }}">
+              <input type="hidden" id="appointment-id" value="{{ $appointment ? $appointment->id : '' }}">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
                 <div class="flex flex-col gap-xs">
                   <label for="session-date" class="font-label text-label-sm text-on-surface">Data da Sessão</label>
-                  <input id="session-date" type="date" value="2026-12-03" class="rounded-lg bg-surface-container-low/60 border border-outline-variant/80 font-mono text-mono-sm text-on-surface px-sm py-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-primary">
+                  <input id="session-date" type="date" value="{{ $sessionDate ?? '2026-12-03' }}" class="rounded-lg bg-surface-container-low/60 border border-outline-variant/80 font-mono text-mono-sm text-on-surface px-sm py-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-primary">
                 </div>
                 <div class="flex flex-col gap-xs">
                   <label for="record-type" class="font-label text-label-sm text-on-surface">Tipo de Registro</label>
@@ -260,6 +261,31 @@
             @endforelse
             </div>
           </section>
+
+          @if($patient)
+          <!-- Sessões Agendadas -->
+          <section class="lg:col-span-12 bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant/40">
+              <h2 class="font-headline text-headline-sm text-on-surface">Sessões Agendadas</h2>
+              <span class="font-body text-body-sm text-on-surface-variant">Agendamentos vinculados a este paciente</span>
+            </header>
+            <div class="flex flex-col gap-sm">
+              @forelse ($appointments as $ap)
+                <div class="rounded-lg border border-outline-variant/60 p-sm flex flex-col sm:flex-row sm:items-center gap-sm">
+                  <span class="font-mono text-mono-sm text-on-surface tabular-nums shrink-0">
+                    {{ optional($ap->starts_at)->format('d/m/Y H:i') }}@if($ap->ends_at) – {{ $ap->ends_at->format('H:i') }}@endif
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface-variant flex-1">
+                    {{ ucfirst($ap->modality ?? 'presencial') }} · {{ $ap->status ?? '' }}
+                  </span>
+                  <a href="/prontuario/{{ $patient->id }}?appointment={{ $ap->id }}&date={{ optional($ap->starts_at)->toDateString() }}" class="font-label text-label-sm text-primary underline shrink-0">Ver sessão</a>
+                </div>
+              @empty
+                <p class="text-on-surface-variant">Nenhuma sessão agendada.</p>
+              @endforelse
+            </div>
+          </section>
+          @endif
 
         </div>
 
@@ -576,6 +602,7 @@
           content: document.getElementById('evolution-text').value,
           session_date: document.getElementById('session-date').value,
           kind: document.getElementById('record-type').value,
+          appointment_id: (document.getElementById('appointment-id') && document.getElementById('appointment-id').value) ? document.getElementById('appointment-id').value : null,
         };
         fetch('/ajax/clinical-records/store', {
           method: 'POST',
