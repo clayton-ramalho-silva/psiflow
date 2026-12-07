@@ -30,4 +30,3 @@ class PaymentReceiptMail extends Mailable
         );
     }
 }
-EOF

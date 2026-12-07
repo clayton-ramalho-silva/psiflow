@@ -84,12 +84,12 @@ Route::middleware(['auth', 'tenant', 'inactivity'])->group(function () {
 
 Route::middleware(['auth', 'superadmin', 'inactivity'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('dashboard', [TenantManagementController::class, 'dashboard'])->name('dashboard');
-    Route::resource('tenants', TenantManagementController::class);
+    Route::resource('tenants', TenantManagementController::class)->except(['show']);
     Route::get('audit', [AuditController::class, 'index'])->name('audit');
     Route::get('security', [SecurityController::class, 'index'])->name('security');
     Route::get('settings', [SettingsController::class, 'index'])->name('settings');
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
-    Route::resource('plans', PlanController::class);
+    Route::resource('plans', PlanController::class)->except(['show']);
 });
 
 Route::middleware(['auth', 'inactivity'])->group(function () {
